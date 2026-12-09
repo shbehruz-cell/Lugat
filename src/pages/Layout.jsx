@@ -47,6 +47,12 @@ function Layout() {
                     >
                         Bosh sahifa
                     </NavLink>
+                    <NavLink
+                        to="/lists"
+                        className={({ isActive }) => "rounded-[10px] px-[10px] py-[8px] text-[14px] font-medium " + (isActive ? "bg-[#F5F7F7] text-[#1F201D]" : "text-[#636361]")}
+                    >
+                        Ro'yxatlarim
+                    </NavLink>
                 </div>
             </div>
 

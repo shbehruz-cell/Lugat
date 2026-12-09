@@ -1,8 +1,13 @@
 import { redirect } from "react-router";
 
-export async function request(url) {
+export async function request(url, method = "GET", body) {
     const response = await fetch("/api" + url, {
-        headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+        method,
+        headers: {
+            Authorization: "Bearer " + localStorage.getItem("token"),
+            "Content-Type": "application/json",
+        },
+        body: body && JSON.stringify(body),
     });
 
     if (response.status === 401) {

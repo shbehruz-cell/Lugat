@@ -1,29 +1,48 @@
-import { Link, useLoaderData } from "react-router";
+import { useState } from "react";
+import { Link, useLoaderData, useRevalidator } from "react-router";
 import { request } from "../api.js";
 
 export async function wordLoader({ params }) {
     const word = await request("/words/" + params.id);
 
-    const [partOfSpeech, dictionary, pronunciations, categories, meanings, propertyCategories] = await Promise.all([
+    const [partOfSpeech, dictionary, pronunciations, categories, meanings, propertyCategories, lists, wordLists] = await Promise.all([
         request("/parts-of-speech/" + word.part_of_speech_id),
         request("/dictionaries/" + word.dictionary_id),
         request("/pronunciations?word_id=" + word.id),
         request("/pronunciation-categories"),
         request("/meanings?word_id=" + word.id),
         request("/parts-of-speech/" + word.part_of_speech_id + "/property-categories"),
+        request("/word-lists"),
+        request("/word-lists?word_id=" + word.id),
     ]);
 
     meanings.sort((a, b) => a.position - b.position);
     const examples = await Promise.all(meanings.map((meaning) => request("/examples?meaning_id=" + meaning.id)));
 
-    return { word, partOfSpeech, dictionary, pronunciations, categories, meanings, examples, propertyCategories };
+    return { word, partOfSpeech, dictionary, pronunciations, categories, meanings, examples, propertyCategories, lists, wordLists };
 }
 
 function WordPage() {
-    const { word, partOfSpeech, dictionary, pronunciations, categories, meanings, examples, propertyCategories } = useLoaderData();
+    const { word, partOfSpeech, dictionary, pronunciations, categories, meanings, examples, propertyCategories, lists, wordLists } = useLoaderData();
+    const revalidator = useRevalidator();
+    const [error, setError] = useState("");
 
     function playAudio(audio) {
         new Audio(audio).play();
+    }
+
+    async function toggleList(list, isAdded) {
+        try {
+            setError("");
+            if (isAdded) {
+                await request("/word-lists/" + list.id + "/items/" + word.id, "DELETE");
+            } else {
+                await request("/word-lists/" + list.id + "/items", "POST", { word_id: word.id });
+            }
+            revalidator.revalidate();
+        } catch (e) {
+            setError(e.message);
+        }
     }
 
     return <div className="flex flex-col gap-[28px]">
@@ -34,6 +53,31 @@ function WordPage() {
             <div className="flex gap-[8px]">
                 <p className="rounded-full bg-[#F3F3F3] px-[9px] py-[2px] text-[12px] font-medium text-[#636361]">{partOfSpeech.title}</p>
                 <p className="rounded-full bg-[#F3F3F3] px-[9px] py-[2px] text-[12px] font-medium text-[#636361]">{dictionary.title}</p>
+            </div>
+        </div>
+
+        <div className="flex flex-col gap-[12px] rounded-[22px] bg-[#F5F7F7] p-[20px]">
+            <p className="text-[15px] font-semibold">Ro'yxatlarga qo'shish</p>
+
+            {error && <p className="text-[13px] text-[#C0392B]">{error}</p>}
+
+            <div className="flex flex-col gap-[8px]">
+                {lists.map((list) => {
+                    const isAdded = wordLists.some((item) => item.id === list.id);
+
+                    return <div key={list.id} className="flex items-center gap-[12px] rounded-[14px] bg-white py-[10px] pl-[14px] pr-[12px]">
+                        <p className="flex-1 text-[15px] font-medium">{list.title}</p>
+                        <button
+                            type="button"
+                            onClick={() => toggleList(list, isAdded)}
+                            className={"rounded-full px-[14px] py-[6px] text-[13px] font-medium " + (isAdded ? "bg-[#E3F0EE] text-[#1B6E66]" : "bg-[#1F201D] text-white")}
+                        >
+                            {isAdded ? "Qo'shilgan · olib tashlash" : "Qo'shish"}
+                        </button>
+                    </div>
+                })}
+
+                {lists.length === 0 && <p className="text-[13px] text-[#636361]">Ro'yxat yo'q. <Link to="/lists" className="font-medium text-[#1B6E66]">Ro'yxat yarating</Link></p>}
             </div>
         </div>
 
