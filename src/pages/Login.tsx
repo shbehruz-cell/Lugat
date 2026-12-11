@@ -1,5 +1,7 @@
-import {type ChangeEvent,type SyntheticEvent,useState} from "react"
+import {type ChangeEvent,type SyntheticEvent,useEffect,useRef,useState} from "react"
 import {useNavigate} from "react-router"
+import Snowflakes from "magic-snowflakes"
+import {Snowfall} from "@hdcodedev/snowfall"
 import {API_PREFIX} from "../common/request.ts"
 export default function Login() {
   const navigate = useNavigate()
@@ -8,6 +10,24 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
+  const snowPanel = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!snowPanel.current) return
+    const snowflakes = new Snowflakes({
+      container: snowPanel.current,
+      color: "#FFFFFF",
+      count: 22,
+      minSize: 12,
+      maxSize: 28,
+      minOpacity: 0.55,
+      maxOpacity: 0.95,
+      speed: 0.8,
+      rotation: true,
+      wind: true,
+    })
+    return () => snowflakes.destroy()
+  }, [])
   async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault()
     setError("")
@@ -33,7 +53,9 @@ export default function Login() {
     }
   }
 
-  return <div className="flex min-h-screen bg-white p-[16px] font-['Instrument_Sans'] text-[#1F201D]">
+  return <>
+  <Snowfall preset="gentle" />
+  <div className="flex min-h-screen bg-white p-[16px] font-['Instrument_Sans'] text-[#1F201D]">
     <div className="flex w-[560px] shrink-0 flex-col items-center justify-between px-[40px] py-[16px]">
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-[10px]">
@@ -117,12 +139,14 @@ export default function Login() {
         <p>Yordam kerakmi? Administratorga murojaat qiling</p>
       </div>
     </div>
-    <div className="relative flex-1 rounded-[28px] bg-[#F5F7F7] p-[56px]">
-      <h2 className="font-['Instrument_Serif'] text-[56px] leading-[1.05]">
+    <div ref={snowPanel} className="relative flex-1 overflow-hidden rounded-[28px] bg-[linear-gradient(165deg,#1F201D_0%,#16302E_55%,#125450_100%)] p-[56px]">
+      <h2 className="relative font-['Instrument_Serif'] text-[56px] leading-[1.05] text-white">
         So'zni toping.<br />Ma'nosini tushuning.<br />Eslab qoling.
       </h2>
 
-      <div className="absolute bottom-[64px] left-[56px] flex w-[400px] flex-col gap-[16px] rounded-[22px] bg-white p-[28px] shadow-[0_12px_24px_-4px_rgba(15,26,36,0.12)]">
+      <div className="absolute bottom-[64px] left-[56px] flex w-[400px] flex-col gap-[16px] rounded-[22px] bg-white p-[28px] shadow-[0_12px_24px_-4px_rgba(0,0,0,0.4)]">
+        {/* @hdcodedev/snowfall qor uyumi: kartaning yumaloq burchaklariga mos tushishi uchun tepa chetning tekis qismiga joylangan */}
+        <div data-snowfall="top" aria-hidden className="pointer-events-none absolute left-[8px] right-[8px] top-[4px] h-px rounded-[14px]" />
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-[4px]">
             <p className="font-['Instrument_Serif'] text-[40px] leading-none">light</p>
@@ -144,4 +168,5 @@ export default function Login() {
       </div>
     </div>
   </div>
+  </>
 }
