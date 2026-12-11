@@ -1,5 +1,6 @@
 import {type ChangeEvent,type SyntheticEvent,useState} from "react"
 import {useNavigate} from "react-router"
+import Snowfall from "react-snowfall"
 import {API_PREFIX} from "../common/request.ts"
 export default function Login() {
   const navigate = useNavigate()
@@ -33,7 +34,7 @@ export default function Login() {
     }
   }
 
-  return <div className="flex min-h-screen bg-white p-[16px] font-['Instrument_Sans'] text-[#1F201D]">
+  return <div className="flex min-h-screen bg-[#FAFBFB] p-[16px] font-['Instrument_Sans'] text-[#1F201D]">
     <div className="flex w-[560px] shrink-0 flex-col items-center justify-between px-[40px] py-[16px]">
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-[10px]">
@@ -105,7 +106,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={loading}
-          className="flex items-center justify-center gap-[10px] rounded-[12px] bg-[#1F201D] px-[20px] py-[14px] text-[14px] font-medium text-white hover:bg-black disabled:opacity-60"
+          className="flex items-center justify-center gap-[10px] rounded-[12px] bg-[#12464A] px-[20px] py-[14px] text-[14px] font-medium text-white shadow-[0_6px_14px_-6px_rgba(18,70,74,0.6)] hover:bg-[#0E2A33] disabled:opacity-60"
         >
           <p>{loading ? "Kutilmoqda..." : "Kirish"}</p>
           <img src="/icons/arrow-right.svg" alt="" className="size-[18px]" />
@@ -117,18 +118,27 @@ export default function Login() {
         <p>Yordam kerakmi? Administratorga murojaat qiling</p>
       </div>
     </div>
-    <div className="relative flex-1 rounded-[28px] bg-[#F5F7F7] p-[56px]">
-      <h2 className="font-['Instrument_Serif'] text-[56px] leading-[1.05]">
+    <div className="relative flex-1 overflow-hidden rounded-[28px] bg-[linear-gradient(165deg,#0B1F2A_0%,#12464A_60%,#1B6E66_100%)] p-[56px]">
+      <Snowfall
+        color="#FFFFFF"
+        snowflakeCount={180}
+        radius={[0.6, 3.2]}
+        speed={[0.4, 1.8]}
+        wind={[-0.4, 1.4]}
+        opacity={[0.35, 0.95]}
+        style={{position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none"}}
+      />
+      <h2 className="relative font-['Instrument_Serif'] text-[56px] leading-[1.05] text-[#F2F7F7]">
         So'zni toping.<br />Ma'nosini tushuning.<br />Eslab qoling.
       </h2>
 
-      <div className="absolute bottom-[64px] left-[56px] flex w-[400px] flex-col gap-[16px] rounded-[22px] bg-white p-[28px] shadow-[0_12px_24px_-4px_rgba(15,26,36,0.12)]">
+      <div className="absolute bottom-[64px] left-[56px] z-10 flex w-[400px] flex-col gap-[16px] rounded-[22px] bg-white p-[28px] shadow-[0_12px_24px_-4px_rgba(15,26,36,0.12)]">
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-[4px]">
             <p className="font-['Instrument_Serif'] text-[40px] leading-none">light</p>
             <p className="text-[13px] text-[#636361]">/laɪt/ · UK</p>
           </div>
-          <button type="button" className="flex size-[44px] items-center justify-center rounded-full bg-[#1F201D]">
+          <button type="button" className="flex size-[44px] items-center justify-center rounded-full bg-[#12464A]">
             <img src="/icons/volume.svg" alt="Talaffuz" className="size-[20px]" />
           </button>
         </div>
