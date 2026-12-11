@@ -1,6 +1,7 @@
 import {type ChangeEvent,type SyntheticEvent,useEffect,useState} from "react"
 import {useNavigate} from "react-router"
 import Snowflakes from "magic-snowflakes"
+import {Snowfall} from "@hdcodedev/snowfall"
 import {API_PREFIX} from "../common/request.ts"
 export default function Login() {
   const navigate = useNavigate()
@@ -12,7 +13,7 @@ export default function Login() {
 
   useEffect(() => {
     const snowflakes = new Snowflakes({
-      color: "#4DBFEA",
+      color: "#FFFFFF",
       count: 60,
       minSize: 12,
       maxSize: 32,
@@ -50,7 +51,9 @@ export default function Login() {
     }
   }
 
-  return <div className="flex min-h-screen bg-[#F7FBFD] p-[16px] font-['Instrument_Sans'] text-[#0F2A3D]">
+  return <>
+  <Snowfall preset="steady" />
+  <div className="flex min-h-screen bg-[#10263A] p-[16px] font-['Instrument_Sans'] text-[#EAF3F9]">
     <div className="flex w-[560px] shrink-0 flex-col items-center justify-between px-[40px] py-[16px]">
       <div className="flex w-full items-center justify-between">
         <div className="flex items-center gap-[10px]">
@@ -60,18 +63,18 @@ export default function Login() {
 
         <button
           type="button"
-          className="flex items-center gap-[8px] rounded-full border border-[#E2EEF5] py-[8px] pl-[12px] pr-[10px] text-[13px] font-medium text-[#4E6475]"
+          className="flex items-center gap-[8px] rounded-full border border-[#2C4A63] py-[8px] pl-[12px] pr-[10px] text-[13px] font-medium text-[#A9BDCC]"
         >
-          <img src="/icons/globe.svg" alt="" className="size-[16px]" />
+          <img src="/icons/globe.svg" alt="" className="invert opacity-75 size-[16px]" />
           <p>O'zbekcha</p>
-          <img src="/icons/chevron-down.svg" alt="" className="size-[14px]" />
+          <img src="/icons/chevron-down.svg" alt="" className="invert opacity-75 size-[14px]" />
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className="flex w-[400px] flex-col gap-[32px]">
         <div className="flex flex-col gap-[10px]">
           <h1 className="font-['Instrument_Serif'] text-[44px] leading-[1.05]">Xush kelibsiz</h1>
-          <p className="text-[14px] leading-[1.45] text-[#4E6475]">
+          <p className="text-[14px] leading-[1.45] text-[#A9BDCC]">
             Hisobingizga kiring va so'zlaringizni davom ettiring.
           </p>
         </div>
@@ -83,8 +86,8 @@ export default function Login() {
 
           <div className="flex flex-col gap-[8px]">
             <label htmlFor="username" className="text-[13px] font-medium">Foydalanuvchi nomi</label>
-            <div className="flex items-center gap-[10px] rounded-[12px] border border-[#CFE1EC] px-[14px] py-[13px] focus-within:border-[#2A8BC0]">
-              <img src="/icons/user.svg" alt="" className="size-[18px]" />
+            <div className="flex items-center gap-[10px] rounded-[12px] border border-[#2C4A63] bg-[#0C1F30] px-[14px] py-[13px] focus-within:border-[#4DBFEA]">
+              <img src="/icons/user.svg" alt="" className="invert opacity-75 size-[18px]" />
               <input
                 id="username"
                 type="text"
@@ -93,15 +96,15 @@ export default function Login() {
                 placeholder="foydalanuvchi nomi"
                 maxLength={64}
                 required
-                className="w-full text-[14px] outline-none placeholder:text-[#8499A8]"
+                className="w-full text-[14px] outline-none placeholder:text-[#6F879A]"
               />
             </div>
           </div>
 
           <div className="flex flex-col gap-[8px]">
             <label htmlFor="password" className="text-[13px] font-medium">Parol</label>
-            <div className="flex items-center gap-[10px] rounded-[12px] border border-[#CFE1EC] px-[14px] py-[13px] focus-within:border-[#2A8BC0]">
-              <img src="/icons/lock.svg" alt="" className="size-[18px]" />
+            <div className="flex items-center gap-[10px] rounded-[12px] border border-[#2C4A63] bg-[#0C1F30] px-[14px] py-[13px] focus-within:border-[#4DBFEA]">
+              <img src="/icons/lock.svg" alt="" className="invert opacity-75 size-[18px]" />
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
@@ -110,10 +113,10 @@ export default function Login() {
                 placeholder="••••••••"
                 maxLength={72}
                 required
-                className="w-full text-[14px] outline-none placeholder:text-[#8499A8]"
+                className="w-full text-[14px] outline-none placeholder:text-[#6F879A]"
               />
               <button type="button" onClick={() => setShowPassword(!showPassword)}>
-                <img src="/icons/eye.svg" alt="Parolni ko'rsatish" className="size-[18px]" />
+                <img src="/icons/eye.svg" alt="Parolni ko'rsatish" className="invert opacity-75 size-[18px]" />
               </button>
             </div>
           </div>
@@ -122,24 +125,26 @@ export default function Login() {
         <button
           type="submit"
           disabled={loading}
-          className="flex items-center justify-center gap-[10px] rounded-[12px] bg-[#0F2A3D] px-[20px] py-[14px] text-[14px] font-medium text-white hover:bg-[#0A1E2C] disabled:opacity-60"
+          className="flex items-center justify-center gap-[10px] rounded-[12px] bg-[#2A8BC0] px-[20px] py-[14px] text-[14px] font-medium text-white hover:bg-[#3A9DD3] disabled:opacity-60"
         >
           <p>{loading ? "Kutilmoqda..." : "Kirish"}</p>
           <img src="/icons/arrow-right.svg" alt="" className="size-[18px]" />
         </button>
       </form>
 
-      <div className="flex w-full items-center justify-between text-[12px] text-[#8499A8]">
+      <div className="flex w-full items-center justify-between text-[12px] text-[#7D93A5]">
         <p>© 2026 BlackPearl</p>
         <p>Yordam kerakmi? Administratorga murojaat qiling</p>
       </div>
     </div>
-    <div className="relative flex-1 rounded-[28px] bg-[linear-gradient(170deg,#EEF8FD_0%,#D6EDF8_100%)] p-[56px]">
-      <h2 className="font-['Instrument_Serif'] text-[56px] leading-[1.05]">
+    <div className="relative flex-1 rounded-[28px] bg-[linear-gradient(170deg,#1A3B56_0%,#24577D_100%)] p-[56px]">
+      <h2 className="font-['Instrument_Serif'] text-[56px] leading-[1.05] text-white">
         So'zni toping.<br />Ma'nosini tushuning.<br />Eslab qoling.
       </h2>
 
-      <div className="absolute bottom-[64px] left-[56px] flex w-[400px] flex-col gap-[16px] rounded-[22px] bg-white p-[28px] shadow-[0_12px_24px_-4px_rgba(15,26,36,0.12)]">
+      <div className="absolute bottom-[64px] left-[56px] flex w-[400px] flex-col gap-[16px] rounded-[22px] bg-white p-[28px] text-[#0F2A3D] shadow-[0_12px_24px_-4px_rgba(4,14,24,0.45)]">
+        {/* @hdcodedev/snowfall qor uyumi: kartaning yumaloq burchaklariga mos tushishi uchun tepa chetning tekis qismiga joylangan */}
+        <div data-snowfall="top" aria-hidden className="pointer-events-none absolute left-[8px] right-[8px] top-[4px] h-px rounded-[14px]" />
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-[4px]">
             <p className="font-['Instrument_Serif'] text-[40px] leading-none">light</p>
@@ -161,4 +166,5 @@ export default function Login() {
       </div>
     </div>
   </div>
+  </>
 }

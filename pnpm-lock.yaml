@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@hdcodedev/snowfall':
+        specifier: ^1.0.18
+        version: 1.0.18(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(@types/node@24.19.5)(jiti@2.7.0))
@@ -177,6 +180,12 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@hdcodedev/snowfall@1.0.18':
+    resolution: {integrity: sha512-bmjFW7S7PbzEzPwbn5Uj6+I648fYVcvR9adjZESocgyuG6jdoLkEB+nOUpMnDrMQq/58artjaK2F20NM3rbcVA==}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1236,6 +1245,11 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@hdcodedev/snowfall@1.0.18(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@humanfs/core@0.19.2':
     dependencies:
