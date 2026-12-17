@@ -16,6 +16,9 @@ export default defineConfig(({mode}) => {
           target: env.BACKEND_URL || 'http://127.0.0.1:3001',
           rewrite: (path: string) => path.replace(/^\/api/, ''),
         },
+        '/uploads': {
+          target: env.BACKEND_URL || 'http://127.0.0.1:3001',
+        },
       },
     },
   }
