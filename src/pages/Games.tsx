@@ -3,6 +3,7 @@ import {Link,type LoaderFunctionArgs,useLoaderData,useSearchParams} from "react-
 import {getErrorMessage,pickDictionary,request} from "../common/request.ts"
 import {type IDictionary,type IPartOfSpeech,type IWordList,type IWordListCategory} from "../common/types.ts"
 import {ROOM_GAMES} from "../common/social.ts"
+import Dropdown from "../common/Dropdown.tsx"
 import {formatTime,type GameSource,gameQuery,GAMES,type IGameResult,type IGameStat,type IGameWord,keepParams,SOURCES} from "../common/games.ts"
 
 interface IExploreItem {
@@ -53,20 +54,6 @@ function Chip({isActive, onClick, children}: {isActive: boolean,onClick: () => v
   >
     {children}
   </button>
-}
-
-function SourceSelect({value, onChange, label, children}: {value: string,onChange: (value: string) => void,label: string,children: React.ReactNode}) {
-  return <div className="relative">
-    <select
-      value={value}
-      onChange={(e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
-      aria-label={label}
-      className="min-w-[260px] cursor-pointer appearance-none rounded-[12px] border border-[#D9D9D6] bg-white py-[10px] pl-[14px] pr-[36px] text-[14px] font-medium outline-none focus:border-[#1B6E66]"
-    >
-      {children}
-    </select>
-    <img src="/icons/admin/chevron-down.svg" alt="" className="pointer-events-none absolute right-[12px] top-1/2 size-[14px] -translate-y-1/2" />
-  </div>
 }
 
 export default function Games() {
@@ -184,28 +171,17 @@ export default function Games() {
 
       {error && <p className="rounded-[12px] bg-[#FDECEA] px-[14px] py-[10px] text-[13px] text-[#B42318]">So'zlarni olib bo'lmadi: {error}. {error === "ruxsat yoq" ? "Hisobdan chiqib, qayta kiring." : ""}</p>}
 
-      {source === "all" && <div className="flex flex-wrap items-center gap-[16px]">
-        <div className="flex flex-wrap items-center gap-[6px]">
-          <p className="pr-[4px] text-[12px] text-[#8C8C88]">Daraja:</p>
-          <Chip isActive={!searchParams.get("cefr")} onClick={() => update({cefr: ""})}>Hammasi</Chip>
-          {LEVELS.map((level) => <Chip key={level} isActive={searchParams.get("cefr") === level} onClick={() => update({cefr: level})}>{level.toUpperCase()}</Chip>)}
-        </div>
-        <SourceSelect label="So'z turi" value={searchParams.get("pos") ?? ""} onChange={(pos) => update({pos})}>
-          <option value="">So'z turi: barchasi</option>
-          {partsOfSpeech.map((item) => <option key={item.id} value={item.id}>So'z turi: {item.title}</option>)}
-        </SourceSelect>
+      {source === "all" && <div className="grid w-[520px] grid-cols-2 gap-[8px]">
+        <Dropdown label="Daraja" value={searchParams.get("cefr") ?? ""} onChange={(cefr) => update({cefr})} options={[{value: "", title: "Barcha darajalar"}, ...LEVELS.map((level) => ({value: level, title: level.toUpperCase()}))]} />
+        <Dropdown label="So'z turi" value={searchParams.get("pos") ?? ""} onChange={(pos) => update({pos})} options={[{value: "", title: "Barcha so'z turlari"}, ...partsOfSpeech.map((item) => ({value: String(item.id), title: item.title}))]} align="right" />
       </div>}
 
-      {source === "list" && (lists.length ? <SourceSelect label="Ro'yxat" value={searchParams.get("list") ?? ""} onChange={(list) => update({list})}>
-        {lists.map((item) => <option key={item.id} value={item.id}>{item.title} · {item._count.items} ta</option>)}
-      </SourceSelect> : <p className="text-[13px] text-[#636361]">Sizda hali ro'yxat yo'q. <Link to={"/lists?dictionary=" + dictionary.id} className="font-medium text-[#1B6E66]">Ro'yxat yarating</Link></p>)}
+      {source === "list" && (lists.length ? <div className="w-[320px]"><Dropdown label="Ro'yxat" value={searchParams.get("list") ?? ""} onChange={(list) => update({list})} options={lists.map((item) => ({value: String(item.id), title: item.title, hint: item._count.items + " ta"}))} /></div> : <p className="text-[13px] text-[#636361]">Sizda hali ro'yxat yo'q. <Link to={"/lists?dictionary=" + dictionary.id} className="font-medium text-[#1B6E66]">Ro'yxat yarating</Link></p>)}
 
-      {source === "category" && (categories.length ? <SourceSelect label="Kategoriya" value={searchParams.get("category") ?? ""} onChange={(category) => update({category})}>
-        {categories.map((item) => <option key={item.id} value={item.id}>{item.title} · {lists.filter((list) => list.category_id === item.id).length} ta ro'yxat</option>)}
-      </SourceSelect> : <p className="text-[13px] text-[#636361]">Ro'yxat kategoriyalari yo'q. <Link to={"/lists?dictionary=" + dictionary.id} className="font-medium text-[#1B6E66]">Ro'yxatlarim</Link> sahifasida kategoriya qo'shing.</p>)}
+      {source === "category" && (categories.length ? <div className="w-[320px]"><Dropdown label="Kategoriya" value={searchParams.get("category") ?? ""} onChange={(category) => update({category})} options={categories.map((item) => ({value: String(item.id), title: item.title, hint: lists.filter((list) => list.category_id === item.id).length + " ta ro'yxat"}))} /></div> : <p className="text-[13px] text-[#636361]">Ro'yxat kategoriyalari yo'q. <Link to={"/lists?dictionary=" + dictionary.id} className="font-medium text-[#1B6E66]">Ro'yxatlarim</Link> sahifasida kategoriya qo'shing.</p>)}
 
-      {source === "status" && <div className="flex flex-wrap gap-[6px]">
-        {STATUSES.map((item) => <Chip key={item.value} isActive={searchParams.get("status") === item.value} onClick={() => update({status: item.value})}>{item.title}</Chip>)}
+      {source === "status" && <div className="w-[256px]">
+        <Dropdown label="O'rganish holati" value={searchParams.get("status") ?? ""} onChange={(status) => update({status})} options={STATUSES.map((item) => ({value: item.value, title: item.title}))} />
       </div>}
 
       {source === "words" && <div className="flex flex-col gap-[12px]">

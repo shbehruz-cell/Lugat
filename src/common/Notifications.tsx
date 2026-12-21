@@ -2,7 +2,7 @@ import {useEffect,useEffectEvent,useRef,useState} from "react"
 import {Link,useNavigate} from "react-router"
 import Avatar from "./Avatar.tsx"
 import {getErrorMessage,request} from "./request.ts"
-import {type INotification,type INotifications,fullName,gameTitle,timeAgo} from "./social.ts"
+import {type INotification,type INotifications,fullName,gameTitle,profileLink,timeAgo} from "./social.ts"
 
 const REFRESH = 15000
 
@@ -139,7 +139,7 @@ export default function Notifications() {
         {data.items.map((item) => {
           const text = describe(item)
           return <div key={item.id} className={"group flex items-start gap-[10px] rounded-[12px] px-[10px] py-[10px] " + (item.is_read ? "" : "bg-[#F2F8F7]")}>
-            {item.actor ? <Avatar person={item.actor} size={34} /> : <span className="size-[34px] shrink-0 rounded-full bg-[#EDEDED]" />}
+            {item.actor ? <Link to={profileLink(item.actor.username)} onClick={() => setIsOpen(false)} aria-label={item.actor.username + " profili"}><Avatar person={item.actor} size={34} /></Link> : <span className="size-[34px] shrink-0 rounded-full bg-[#EDEDED]" />}
             <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
               <p className="text-[13px] leading-[1.4]">{text.title}</p>
               <div className="flex items-center gap-[10px]">

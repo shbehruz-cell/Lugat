@@ -17,6 +17,7 @@ import GamePlay,{gameLoader} from "./pages/games/GamePlay.tsx"
 import Rooms,{roomsLoader} from "./pages/games/Rooms.tsx"
 import Room,{roomLoader} from "./pages/games/Room.tsx"
 import Friends,{friendsLoader} from "./pages/Friends.tsx"
+import UserProfile,{userProfileLoader} from "./pages/UserProfile.tsx"
 import ErrorPage from "./pages/ErrorPage.tsx"
 import AdminLayout,{adminLoader} from "./pages/admin/AdminLayout.tsx"
 import Dictionaries from "./pages/admin/Dictionaries.tsx"
@@ -52,6 +53,7 @@ const router = createBrowserRouter([
       {path: "games/rooms/:code", element: <Room />, loader: roomLoader},
       {path: "games/:game", element: <GamePlay />, loader: gameLoader},
       {path: "friends", element: <Friends />, loader: friendsLoader},
+      {path: "users/:username", element: <UserProfile />, loader: userProfileLoader},
     ],
   },
   {

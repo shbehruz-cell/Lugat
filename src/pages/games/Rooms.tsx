@@ -4,6 +4,13 @@ import {getErrorMessage,pickDictionary,request} from "../../common/request.ts"
 import {type IDictionary} from "../../common/types.ts"
 import {DEFAULT_SETTINGS,type IRoomItem,type IRoomSettings,fullName,gameTitle,modeTitle,timeAgo} from "../../common/social.ts"
 import RoomSettings from "./RoomSettings.tsx"
+import {Modal} from "../../common/fields.tsx"
+
+const PRESETS: {title: string,settings: IRoomSettings}[] = [
+  {title: "Tezkor 5 raund", settings: {...DEFAULT_SETTINGS, rounds: 5, round_time: 10}},
+  {title: "Imlo dueli", settings: {...DEFAULT_SETTINGS, game: "duel", mode: "fastest", round_time: 20}},
+  {title: "Omon qolish", settings: {...DEFAULT_SETTINGS, game: "truth", mode: "survival", rounds: 15, round_time: 10}},
+]
 
 export async function roomsLoader({request: req}: LoaderFunctionArgs) {
   const url = new URL(req.url)
@@ -46,6 +53,14 @@ export default function Rooms() {
   const [error, setError] = useState("")
   const [joinError, setJoinError] = useState("")
   const [isPending, setIsPending] = useState(false)
+  const [isCreating, setIsCreating] = useState(false)
+
+  function openCreate(value: IRoomSettings) {
+    setSettings(value)
+    setIsLocked(false)
+    setError("")
+    setIsCreating(true)
+  }
 
   async function create() {
     if (!dictionary || isPending) {
@@ -123,31 +138,37 @@ export default function Rooms() {
 
     {shownError && <p className="rounded-[12px] bg-[#FDECEA] px-[14px] py-[10px] text-[13px] text-[#B42318]">{shownError}</p>}
 
-    <div className="grid grid-cols-[minmax(0,1fr)_360px] items-start gap-[16px]">
-      <div className="flex flex-col gap-[16px] rounded-[22px] bg-[#F5F7F7] px-[22px] py-[20px]">
-        <div className="flex items-center justify-between gap-[12px]">
-          <div className="flex flex-col gap-[2px]">
-            <p className="text-[15px] font-semibold">Yangi xona</p>
-            <p className="text-[12px] text-[#636361]">So'zlar «{dictionary?.title ?? "—"}» lug'atidan olinadi</p>
+    <div className="grid grid-cols-2 items-stretch gap-[16px]">
+      <div className="flex flex-col justify-between gap-[18px] rounded-[22px] bg-[#F5F7F7] px-[22px] py-[20px]">
+        <div className="flex items-start gap-[14px]">
+          <span className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-white">
+            <img src="/icons/games/play-white.svg" alt="" className="size-[18px] brightness-0" />
+          </span>
+          <div className="flex flex-col gap-[4px]">
+            <p className="text-[16px] font-semibold">Yangi xona yaratish</p>
+            <p className="text-[13px] leading-[1.45] text-[#636361]">O'yin, rejim va qoidalarni tanlang. So'zlar «{dictionary?.title ?? "—"}» lug'atidan olinadi.</p>
           </div>
         </div>
-
-        <RoomSettings value={settings} onChange={setSettings} isLocked={isLocked} onLockChange={setIsLocked} />
-
-        {error && <p className="rounded-[12px] bg-[#FDECEA] px-[14px] py-[10px] text-[13px] text-[#B42318]">{error}</p>}
-
-        <button type="button" onClick={create} disabled={isPending || !dictionary} className="flex cursor-pointer items-center justify-center gap-[8px] rounded-[14px] bg-[#1F201D] py-[14px] text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#1B6E66] disabled:cursor-default disabled:opacity-60">
+        <div className="flex flex-wrap gap-[6px]">
+          {PRESETS.map((preset) => <button key={preset.title} type="button" onClick={() => openCreate(preset.settings)} className="cursor-pointer rounded-full border border-[#EAEAEA] bg-white px-[12px] py-[6px] text-[12px] font-medium text-[#636361] hover:border-[#1B6E66] hover:text-[#1B6E66]">{preset.title}</button>)}
+        </div>
+        <button type="button" onClick={() => openCreate(DEFAULT_SETTINGS)} disabled={!dictionary} className="flex cursor-pointer items-center justify-center gap-[8px] rounded-[14px] bg-[#1F201D] py-[13px] text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#1B6E66] disabled:cursor-default disabled:opacity-60">
           <img src="/icons/games/play-white.svg" alt="" className="size-[16px]" />
           Xona yaratish
         </button>
       </div>
 
-      <div className="flex flex-col gap-[16px]">
-        <form onSubmit={join} className="flex flex-col gap-[12px] rounded-[22px] bg-[#F5F7F7] px-[20px] py-[18px]">
-          <div className="flex flex-col gap-[2px]">
-            <p className="text-[15px] font-semibold">Kod orqali kirish</p>
-            <p className="text-[12px] text-[#636361]">Do'stingiz yuborgan 6 xonali kodni kiriting</p>
+      <form onSubmit={join} className="flex flex-col justify-between gap-[12px] rounded-[22px] bg-[#F5F7F7] px-[22px] py-[20px]">
+        <div className="flex items-start gap-[14px]">
+          <span className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-white">
+            <img src="/icons/social/log-in-dark.svg" alt="" className="size-[18px]" />
+          </span>
+          <div className="flex flex-col gap-[4px]">
+            <p className="text-[16px] font-semibold">Kod orqali kirish</p>
+            <p className="text-[13px] leading-[1.45] text-[#636361]">Do'stingiz yuborgan 6 xonali kodni kiriting</p>
           </div>
+        </div>
+        <div className="flex gap-[8px]">
           <input
             value={code}
             onChange={(e: ChangeEvent<HTMLInputElement>) => {
@@ -157,36 +178,56 @@ export default function Rooms() {
             }}
             placeholder="K7M2QX"
             aria-label="Xona kodi"
-            className="rounded-[14px] border border-[#D9D9D6] bg-white px-[16px] py-[12px] text-center font-mono text-[22px] font-semibold uppercase tracking-[0.3em] outline-none placeholder:text-[#D9D9D6] focus:border-[#1B6E66]"
+            className="min-w-0 flex-1 rounded-[14px] border border-[#D9D9D6] bg-white px-[16px] py-[11px] text-center font-mono text-[20px] font-semibold uppercase tracking-[0.3em] outline-none placeholder:text-[#D9D9D6] focus:border-[#1B6E66]"
           />
           {needsPassword && <input
             type="password"
             autoFocus
             value={password}
             onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-            placeholder="Xona paroli"
+            placeholder="Parol"
             aria-label="Xona paroli"
-            className="animate-[fade-down_180ms_ease-out] rounded-[12px] border border-[#D9D9D6] bg-white px-[14px] py-[10px] text-[14px] outline-none focus:border-[#1B6E66]"
+            className="w-[150px] animate-[fade-in_180ms_ease-out] rounded-[14px] border border-[#D9D9D6] bg-white px-[14px] text-[14px] outline-none focus:border-[#1B6E66]"
           />}
-          {joinError && <p className="rounded-[10px] bg-[#FDECEA] px-[12px] py-[8px] text-[12px] text-[#B42318]">{joinError}</p>}
-          <button type="submit" disabled={isPending} className="flex cursor-pointer items-center justify-center gap-[8px] rounded-[12px] bg-[#1B6E66] py-[11px] text-[14px] font-semibold text-white hover:bg-[#155A53] disabled:opacity-60">
-            <img src="/icons/social/log-in-white.svg" alt="" className="size-[15px]" />
-            Kirish
-          </button>
-        </form>
-
-        <div className="flex flex-col gap-[8px] rounded-[22px] bg-[#F5F7F7] p-[14px]">
-          <p className="px-[6px] text-[15px] font-semibold">Mening xonalarim</p>
-          {rooms.mine.map((room) => <RoomCard key={room.id} room={room} />)}
-          {!rooms.mine.length && <p className="px-[6px] py-[10px] text-[13px] text-[#636361]">Faol xonangiz yo'q</p>}
         </div>
+        {joinError && <p className="rounded-[10px] bg-[#FDECEA] px-[12px] py-[8px] text-[12px] text-[#B42318]">{joinError}</p>}
+        <button type="submit" disabled={isPending || code.length !== 6} className="flex cursor-pointer items-center justify-center gap-[8px] rounded-[14px] bg-[#1B6E66] py-[13px] text-[15px] font-semibold text-white hover:bg-[#155A53] disabled:cursor-default disabled:opacity-50">
+          <img src="/icons/social/log-in-white.svg" alt="" className="size-[15px]" />
+          Kirish
+        </button>
+      </form>
+    </div>
 
-        <div className="flex flex-col gap-[8px] rounded-[22px] bg-[#F5F7F7] p-[14px]">
-          <p className="px-[6px] text-[15px] font-semibold">Ochiq xonalar</p>
-          {rooms.open.map((room) => <RoomCard key={room.id} room={room} />)}
-          {!rooms.open.length && <p className="px-[6px] py-[10px] text-[13px] text-[#636361]">Hozir ochiq xona yo'q. O'zingiz yarating!</p>}
-        </div>
+    <div className="grid grid-cols-2 items-start gap-[16px]">
+      <div className="flex flex-col gap-[8px] rounded-[22px] bg-[#F5F7F7] p-[14px]">
+        <p className="px-[6px] text-[15px] font-semibold">Mening xonalarim</p>
+        {rooms.mine.map((room) => <RoomCard key={room.id} room={room} />)}
+        {!rooms.mine.length && <p className="px-[6px] py-[10px] text-[13px] text-[#636361]">Faol xonangiz yo'q. Yangi xona yarating yoki kod bilan kiring.</p>}
+      </div>
+
+      <div className="flex flex-col gap-[8px] rounded-[22px] bg-[#F5F7F7] p-[14px]">
+        <p className="px-[6px] text-[15px] font-semibold">Ochiq xonalar</p>
+        {rooms.open.map((room) => <RoomCard key={room.id} room={room} />)}
+        {!rooms.open.length && <p className="px-[6px] py-[10px] text-[13px] text-[#636361]">Hozir ochiq xona yo'q. O'zingiz yarating!</p>}
       </div>
     </div>
+
+    {isCreating && <Modal
+      isSide
+      icon="/icons/social/users.svg"
+      title="Yangi xona"
+      description={"So'zlar «" + (dictionary?.title ?? "—") + "» lug'atidan olinadi"}
+      error={error}
+      onClose={() => setIsCreating(false)}
+      onSubmit={(e) => {
+        e.preventDefault()
+        create()
+      }}
+      submitText="Xona yaratish"
+      submitIcon="/icons/games/play-white.svg"
+      isPending={isPending}
+    >
+      <RoomSettings value={settings} onChange={setSettings} isLocked={isLocked} onLockChange={setIsLocked} />
+    </Modal>}
   </div>
 }

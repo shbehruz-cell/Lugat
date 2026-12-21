@@ -2,8 +2,9 @@ import {type ChangeEvent,type SyntheticEvent,useEffect,useEffectEvent,useState} 
 import {Link,type LoaderFunctionArgs,useLoaderData,useNavigate,useRevalidator} from "react-router"
 import Avatar from "../../common/Avatar.tsx"
 import {getErrorMessage,request} from "../../common/request.ts"
-import {type IFriend,type IRoomPlayer,type IRoomSettings,type IRoomState,ROOM_GAMES,ROOM_MODES,fullName,gameTitle,modeTitle} from "../../common/social.ts"
+import {type IFriend,type IRoomPlayer,type IRoomSettings,type IRoomState,ROOM_GAMES,ROOM_MODES,fullName,gameTitle,modeTitle,profileLink} from "../../common/social.ts"
 import RoomSettings from "./RoomSettings.tsx"
+import {Modal} from "../../common/fields.tsx"
 import RoomRound from "./RoomRound.tsx"
 
 interface ILoaded {
@@ -111,7 +112,7 @@ function Scoreboard({players, isSurvival, phase}: {players: IRoomPlayer[],isSurv
       <p className="w-[16px] text-center text-[13px] font-semibold text-[#8C8C88]">{i + 1}</p>
       <Avatar person={player} size={30} isOnline={player.is_online} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <p className={"truncate text-[13px] font-semibold " + (isSurvival && player.lives <= 0 ? "text-[#8C8C88] line-through" : "")}>{player.username}{player.is_me ? " (siz)" : ""}</p>
+        <Link to={player.is_me ? "/profile" : profileLink(player.username)} className={"truncate text-[13px] font-semibold hover:text-[#1B6E66] " + (isSurvival && player.lives <= 0 ? "text-[#8C8C88] line-through" : "")}>{player.username}{player.is_me ? " (siz)" : ""}</Link>
         {isSurvival ? <Lives lives={player.lives} /> : <p className="text-[11px] text-[#8C8C88]">{player.correct} ta to'g'ri</p>}
       </div>
       {phase === "question" && <span className={"size-[8px] rounded-full transition-colors duration-300 " + (player.has_answered ? "bg-[#1B6E66]" : "bg-[#D9D9D6]")} title={player.has_answered ? "Javob berdi" : "O'ylayapti"} />}
@@ -138,6 +139,7 @@ export default function Room() {
   const [draft, setDraft] = useState<IRoomSettings | null>(null)
   const [isLocked, setIsLocked] = useState<boolean | null>(null)
   const [copied, setCopied] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
   const state = loaded?.state ?? null
   const phase = state?.phase ?? "lobby"
 
@@ -211,8 +213,21 @@ export default function Room() {
     }
   }
 
+  function openSettings() {
+    setError("")
+    setIsEditing(true)
+  }
+
+  function closeSettings() {
+    setDraft(null)
+    setIsLocked(null)
+    setError("")
+    setIsEditing(false)
+  }
+
   async function saveSettings() {
     if (!draft && isLocked === null) {
+      setIsEditing(false)
       return
     }
 
@@ -235,6 +250,7 @@ export default function Room() {
       })
       setDraft(null)
       setIsLocked(null)
+      setIsEditing(false)
       setNotice("Sozlamalar saqlandi")
       await refresh()
     } catch (e) {
@@ -335,29 +351,30 @@ export default function Room() {
               {room.is_owner && !player.is_me && <button type="button" onClick={() => kick(player)} aria-label={player.username + " ni chiqarish"} className="absolute right-[8px] top-[8px] flex size-[24px] cursor-pointer items-center justify-center rounded-[6px] opacity-0 transition-opacity group-hover:opacity-100 hover:bg-[#FDECEA]">
                 <img src="/icons/social/x-red.svg" alt="" className="size-[12px]" />
               </button>}
-              <Avatar person={player} size={48} isOnline={player.is_online} />
-              <div className="flex w-full min-w-0 flex-col">
-                <p className="truncate text-[14px] font-semibold">{fullName(player)}</p>
-                <p className="truncate text-[12px] text-[#8C8C88]">@{player.username}{player.is_me ? " · siz" : ""}</p>
-              </div>
+              <Link to={player.is_me ? "/profile" : profileLink(player.username)} className="group flex w-full min-w-0 flex-col items-center gap-[8px]">
+                <Avatar person={player} size={48} isOnline={player.is_online} />
+                <span className="flex w-full min-w-0 flex-col">
+                  <span className="truncate text-[14px] font-semibold group-hover:text-[#1B6E66]">{fullName(player)}</span>
+                  <span className="truncate text-[12px] text-[#8C8C88]">@{player.username}{player.is_me ? " · siz" : ""}</span>
+                </span>
+              </Link>
             </div>)}
-            {Array.from({length: Math.max(0, Math.min(room.max_players, 8) - players.length)}, (_, i) => <div key={i} className="flex flex-col items-center justify-center gap-[6px] rounded-[16px] border border-dashed border-[#D9D9D6] px-[10px] py-[16px] text-center">
+            {Array.from({length: Math.max(0, Math.min(room.max_players, 4) - players.length)}, (_, i) => <div key={i} className="flex flex-col items-center justify-center gap-[6px] rounded-[16px] border border-dashed border-[#D9D9D6] px-[10px] py-[16px] text-center">
               <span className="size-[48px] rounded-full bg-[#EDEDED]" />
               <p className="text-[12px] text-[#8C8C88]">Bo'sh joy</p>
             </div>)}
           </div>
         </div>
 
-        {room.is_owner ? <div className="flex flex-col gap-[14px] rounded-[22px] bg-[#F5F7F7] px-[22px] py-[20px]">
-          <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-[10px]">
+          <div className="flex items-center justify-between px-[4px]">
             <p className="text-[15px] font-semibold">Xona sozlamalari</p>
-            {isDirty && <div className="flex gap-[8px]">
-              <button type="button" onClick={() => { setDraft(null); setIsLocked(null) }} className="cursor-pointer rounded-[10px] border border-[#D9D9D6] bg-white px-[12px] py-[8px] text-[13px] font-medium hover:bg-[#F5F7F7]">Bekor qilish</button>
-              <button type="button" onClick={saveSettings} disabled={isPending} className="cursor-pointer rounded-[10px] bg-[#1B6E66] px-[14px] py-[8px] text-[13px] font-semibold text-white hover:bg-[#155A53] disabled:opacity-60">Saqlash</button>
-            </div>}
+            {room.is_owner && <button type="button" onClick={openSettings} className="flex cursor-pointer items-center gap-[6px] rounded-[10px] border border-[#D9D9D6] bg-white px-[12px] py-[7px] text-[13px] font-semibold hover:bg-[#F5F7F7]">
+              <img src="/icons/admin/pencil.svg" alt="" className="size-[14px]" />
+              O'zgartirish
+            </button>}
           </div>
-          <RoomSettings value={settings} onChange={setDraft} isLocked={locked} onLockChange={setIsLocked} hasPassword={room.has_password} />
-        </div> : <div className="grid grid-cols-3 gap-[10px]">
+          <div className="grid grid-cols-3 gap-[10px]">
           <div className="flex flex-col gap-[6px] rounded-[18px] bg-[#F5F7F7] px-[16px] py-[14px]">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8C8C88]">O'yin</p>
             <p className="font-['Instrument_Serif'] text-[24px] leading-none">{game?.title}</p>
@@ -371,9 +388,10 @@ export default function Room() {
           <div className="flex flex-col gap-[6px] rounded-[18px] bg-[#F5F7F7] px-[16px] py-[14px]">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8C8C88]">Qoidalar</p>
             <p className="font-['Instrument_Serif'] text-[24px] leading-none">{room.rounds} raund</p>
-            <p className="text-[12px] text-[#636361]">Har biriga {room.round_time} soniya{room.cefr_level ? " · " + room.cefr_level.toUpperCase() + " daraja" : ""}</p>
+            <p className="text-[12px] text-[#636361]">Har biriga {room.round_time} soniya{room.cefr_level ? " · " + room.cefr_level.toUpperCase() + " daraja" : ""}{room.has_password ? " · parolli" : ""}</p>
           </div>
-        </div>}
+          </div>
+        </div>
       </div>
 
       <div className="flex flex-col gap-[16px]">
@@ -389,11 +407,13 @@ export default function Room() {
           {outside.map((friend) => {
             const isInvited = invited.includes(friend.user.id)
             return <div key={friend.id} className="flex items-center gap-[10px] rounded-[14px] bg-white px-[12px] py-[9px]">
-              <Avatar person={friend.user} size={32} />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <p className="truncate text-[13px] font-semibold">{fullName(friend.user)}</p>
-                <p className="truncate text-[12px] text-[#8C8C88]">@{friend.user.username}</p>
-              </div>
+              <Link to={profileLink(friend.user.username)} className="flex min-w-0 flex-1 items-center gap-[10px] hover:text-[#1B6E66]">
+                <Avatar person={friend.user} size={32} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-[13px] font-semibold">{fullName(friend.user)}</span>
+                  <span className="truncate text-[12px] text-[#8C8C88]">@{friend.user.username}</span>
+                </span>
+              </Link>
               <button type="button" onClick={() => invite(friend)} disabled={isPending || isInvited} className={"flex cursor-pointer items-center gap-[6px] rounded-[10px] px-[10px] py-[6px] text-[12px] font-semibold disabled:cursor-default " + (isInvited ? "bg-[#E3F0EE] text-[#1B6E66]" : "bg-[#1F201D] text-white hover:bg-[#1B6E66]")}>
                 {!isInvited && <img src="/icons/social/send.svg" alt="" className="size-[12px] brightness-0 invert" />}
                 {isInvited ? "Yuborildi" : "Taklif"}
@@ -405,6 +425,25 @@ export default function Room() {
         </div>
       </div>
     </div>}
+
+    {isEditing && <Modal
+      isSide
+      icon="/icons/admin/pencil.svg"
+      title="Xona sozlamalari"
+      description="O'zgarishlar barcha o'yinchilarga darhol ko'rinadi"
+      error={error}
+      onClose={closeSettings}
+      onSubmit={(e) => {
+        e.preventDefault()
+        saveSettings()
+      }}
+      submitText="Saqlash"
+      submitIcon="/icons/admin/save-white.svg"
+      isPending={isPending}
+      isDirty={isDirty}
+    >
+      <RoomSettings value={settings} onChange={setDraft} isLocked={locked} onLockChange={setIsLocked} hasPassword={room.has_password} />
+    </Modal>}
 
     {phase !== "lobby" && phase !== "finished" && <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-[16px]">
       <RoomRound key={room.current_round} code={code} state={state} serverNow={serverNow} isOut={isSurvival && !!me && me.lives <= 0} onAnswered={refresh} />
@@ -440,8 +479,10 @@ export default function Room() {
           <p className="px-[6px] pb-[4px] text-[15px] font-semibold">Yakuniy jadval</p>
           {players.map((player, i) => <div key={player.id} className={"flex items-center gap-[10px] rounded-[14px] bg-white px-[12px] py-[9px] " + (player.is_me ? "shadow-[0_0_0_1.5px_#1B6E66]" : "")}>
             <p className="w-[18px] text-center text-[13px] font-semibold text-[#8C8C88]">{i + 1}</p>
-            <Avatar person={player} size={30} />
-            <p className="flex-1 truncate text-[14px] font-semibold">{fullName(player)}</p>
+            <Link to={player.is_me ? "/profile" : profileLink(player.username)} className="flex min-w-0 flex-1 items-center gap-[10px] hover:text-[#1B6E66]">
+              <Avatar person={player} size={30} />
+              <span className="truncate text-[14px] font-semibold">{fullName(player)}</span>
+            </Link>
             <p className="text-[12px] text-[#8C8C88]">{player.correct} / {state.history.length} to'g'ri</p>
             {isSurvival && <Lives lives={player.lives} />}
             <p className="w-[56px] text-right font-['Instrument_Serif'] text-[24px] leading-none">{player.score}</p>

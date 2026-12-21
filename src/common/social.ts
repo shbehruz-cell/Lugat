@@ -182,3 +182,33 @@ export function timeAgo(value: string): string {
 
   return Math.floor(hours / 24) + " kun oldin"
 }
+
+export interface IPublicProfile extends IPerson {
+  created_at: string
+  is_me: boolean
+  is_private: boolean
+  is_visible: boolean
+  relation: Relation | "me"
+  request_id: number | null
+  stats: {
+    learned_count: number
+    streak_days: number
+    list_count: number
+    friend_count: number
+    room_games: number
+    room_wins: number
+    games: {game: string,best: number,plays: number}[]
+    recent_rooms: {id: number,game: RoomGame,mode: RoomMode,finished_at: string,place: number,players: number,score: number}[]
+  } | null
+}
+
+export function profileLink(username: string): string {
+  return "/users/" + encodeURIComponent(username)
+}
+
+const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
+
+export function formatJoined(value: string): string {
+  const date = new Date(value)
+  return date.getFullYear() + "-yil " + MONTHS[date.getMonth()] + "dan beri a'zo"
+}

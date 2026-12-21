@@ -1,8 +1,8 @@
-import {type ChangeEvent,type ReactNode,useEffect,useState} from "react"
+import {type ChangeEvent,type ReactNode,useEffect,useRef,useState} from "react"
 import {Link,useLoaderData,useRevalidator,useSearchParams} from "react-router"
 import Avatar from "../common/Avatar.tsx"
 import {getErrorMessage,request} from "../common/request.ts"
-import {type IFriend,type IFriendRequests,type IPerson,type ISearchUser,fullName,timeAgo} from "../common/social.ts"
+import {type IFriend,type IFriendRequests,type IPerson,type ISearchUser,fullName,profileLink,timeAgo} from "../common/social.ts"
 
 type Tab = "friends" | "requests" | "search"
 
@@ -26,11 +26,13 @@ export async function friendsLoader() {
 
 function PersonRow({person, note, children}: {person: IPerson,note?: string,children?: ReactNode}) {
   return <div className="flex animate-[fade-up_220ms_ease-out] items-center gap-[14px] rounded-[16px] bg-white px-[16px] py-[12px]">
-    <Avatar person={person} size={42} />
-    <div className="flex min-w-0 flex-1 flex-col">
-      <p className="truncate text-[15px] font-semibold">{fullName(person)}</p>
-      <p className="truncate text-[13px] text-[#8C8C88]">@{person.username}{note ? " · " + note : ""}</p>
-    </div>
+    <Link to={profileLink(person.username)} className="group flex min-w-0 flex-1 items-center gap-[14px]">
+      <Avatar person={person} size={42} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <p className="truncate text-[15px] font-semibold group-hover:text-[#1B6E66]">{fullName(person)}</p>
+        <p className="truncate text-[13px] text-[#8C8C88]">@{person.username}{note ? " · " + note : ""}</p>
+      </div>
+    </Link>
     <div className="flex shrink-0 items-center gap-[8px]">{children}</div>
   </div>
 }
@@ -45,6 +47,47 @@ function Button({onClick, isPending, tone = "dark", icon, children}: {onClick: (
     {icon && <img src={icon} alt="" className="size-[15px]" />}
     {children}
   </button>
+}
+
+function FriendMenu({username, onRemove}: {username: string,onRemove: () => void}) {
+  const [isOpen, setIsOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!isOpen) {
+      return
+    }
+
+    function onClick(e: MouseEvent) {
+      if (!ref.current?.contains(e.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+
+    document.addEventListener("mousedown", onClick)
+    return () => document.removeEventListener("mousedown", onClick)
+  }, [isOpen])
+
+  const itemClass = "flex items-center gap-[10px] rounded-[8px] px-[10px] py-[8px] text-left text-[14px] font-medium hover:bg-[#F5F7F7]"
+  return <div ref={ref} className="relative">
+    <button type="button" onClick={() => setIsOpen(!isOpen)} aria-label="Amallar" aria-expanded={isOpen} className={"flex size-[36px] cursor-pointer items-center justify-center rounded-[10px] transition-colors " + (isOpen ? "bg-[#EDEDED]" : "hover:bg-[#F5F7F7]")}>
+      <img src="/icons/admin/ellipsis.svg" alt="" className="size-[16px]" />
+    </button>
+    {isOpen && <div className="absolute right-0 top-[calc(100%+6px)] z-20 flex w-[220px] animate-[fade-down_160ms_ease-out] flex-col gap-[2px] rounded-[12px] border border-[#EAEAEA] bg-white p-[6px] shadow-[0_12px_28px_-8px_rgba(15,26,36,0.22)]">
+      <Link to={profileLink(username)} className={itemClass}>
+        <img src="/icons/user.svg" alt="" className="size-[16px]" />
+        Profilni ko'rish
+      </Link>
+      <Link to="/games/rooms" className={itemClass}>
+        <img src="/icons/social/users-muted.svg" alt="" className="size-[16px]" />
+        O'yinga chaqirish
+      </Link>
+      <button type="button" onClick={() => { setIsOpen(false); onRemove() }} className={itemClass + " cursor-pointer text-[#B42318] hover:bg-[#FDECEA]"}>
+        <img src="/icons/social/user-minus.svg" alt="" className="size-[16px]" />
+        Do'stlikdan olib tashlash
+      </button>
+    </div>}
+  </div>
 }
 
 export default function Friends() {
@@ -191,12 +234,10 @@ export default function Friends() {
           <p className="text-[12px] text-[#636361]">Rostdan olib tashlaysizmi?</p>
           <Button tone="light" onClick={() => setRemoveId(null)}>Yo'q</Button>
           <Button tone="danger" isPending={pendingId === friend.user.id} onClick={() => removeFriend(friend.user)}>Ha, olib tashlash</Button>
-        </> : <>
-          <Link to="/games/rooms" className="rounded-[10px] border border-[#D9D9D6] bg-white px-[12px] py-[8px] text-[13px] font-semibold hover:bg-[#F5F7F7]">O'yinga chaqirish</Link>
-          <button type="button" onClick={() => setRemoveId(friend.user.id)} aria-label="Do'stlikdan olib tashlash" className="flex size-[36px] cursor-pointer items-center justify-center rounded-[10px] hover:bg-[#FDECEA]">
-            <img src="/icons/social/user-minus.svg" alt="" className="size-[16px]" />
-          </button>
-        </>}
+        </> : <FriendMenu
+          username={friend.user.username}
+          onRemove={() => setRemoveId(friend.user.id)}
+        />}
       </PersonRow>)}
       {!friends.length && <div className="flex flex-col items-center gap-[12px] px-[20px] py-[40px] text-center">
         <span className="flex size-[56px] items-center justify-center rounded-full bg-white">
