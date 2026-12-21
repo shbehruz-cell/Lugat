@@ -1,6 +1,6 @@
 import {type ChangeEvent,useEffect,useState} from "react"
 import {Link,type LoaderFunctionArgs,useLoaderData,useSearchParams} from "react-router"
-import {pickDictionary,request} from "../common/request.ts"
+import {getErrorMessage,pickDictionary,request} from "../common/request.ts"
 import {type IDictionary,type IPartOfSpeech,type IWordList,type IWordListCategory} from "../common/types.ts"
 import {formatTime,type GameSource,gameQuery,GAMES,type IGameResult,type IGameStat,type IGameWord,keepParams,SOURCES} from "../common/games.ts"
 
@@ -16,7 +16,7 @@ export async function gamesLoader({request: req}: LoaderFunctionArgs) {
   const dictionaries = await request<IDictionary[]>("/dictionaries")
   const dictionary = pickDictionary(dictionaries, url.searchParams.get("dictionary")) ?? null
   if (!dictionary) {
-    return {dictionary, stats: null, lists: [] as IWordList[], categories: [] as IWordListCategory[], partsOfSpeech: [] as IPartOfSpeech[], available: null}
+    return {dictionary, stats: null, lists: [] as IWordList[], categories: [] as IWordListCategory[], partsOfSpeech: [] as IPartOfSpeech[], available: null, error: ""}
   }
 
   const [stats, lists, categories, partsOfSpeech, available] = await Promise.all([
@@ -24,9 +24,17 @@ export async function gamesLoader({request: req}: LoaderFunctionArgs) {
     request<IWordList[]>("/word-lists").catch(() => [] as IWordList[]),
     request<IWordListCategory[]>("/word-list-categories").catch(() => [] as IWordListCategory[]),
     request<IPartOfSpeech[]>("/parts-of-speech?language_id=" + dictionary.source_language_id).catch(() => [] as IPartOfSpeech[]),
-    request<{total: number,items: IGameWord[]}>("/games/words?dictionary_id=" + dictionary.id + "&count=30" + gameQuery(url.searchParams)).catch(() => null),
+    request<{total: number,items: IGameWord[]}>("/games/words?dictionary_id=" + dictionary.id + "&count=30" + gameQuery(url.searchParams)).catch((e) => getErrorMessage(e)),
   ])
-  return {dictionary, stats, lists, categories, partsOfSpeech, available}
+  return {
+    dictionary,
+    stats,
+    lists,
+    categories,
+    partsOfSpeech,
+    available: typeof available === "string" ? null : available,
+    error: typeof available === "string" ? available : "",
+  }
 }
 
 const LEVELS = ["a1", "a2", "b1", "b2", "c1", "c2"]
@@ -61,7 +69,7 @@ function SourceSelect({value, onChange, label, children}: {value: string,onChang
 }
 
 export default function Games() {
-  const {dictionary, stats, lists, categories, partsOfSpeech, available} = useLoaderData<typeof gamesLoader>()
+  const {dictionary, stats, lists, categories, partsOfSpeech, available, error} = useLoaderData<typeof gamesLoader>()
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState("")
   const [results, setResults] = useState<IExploreItem[]>([])
@@ -172,6 +180,8 @@ export default function Games() {
       <div className="flex flex-wrap gap-[6px]">
         {SOURCES.map((item) => <Chip key={item.key} isActive={source === item.key} onClick={() => changeSource(item.key)}>{item.title}</Chip>)}
       </div>
+
+      {error && <p className="rounded-[12px] bg-[#FDECEA] px-[14px] py-[10px] text-[13px] text-[#B42318]">So'zlarni olib bo'lmadi: {error}. {error === "ruxsat yoq" ? "Hisobdan chiqib, qayta kiring." : ""}</p>}
 
       {source === "all" && <div className="flex flex-wrap items-center gap-[16px]">
         <div className="flex flex-wrap items-center gap-[6px]">
