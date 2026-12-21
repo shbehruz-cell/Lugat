@@ -5,7 +5,7 @@ import {type IRoomSettings,ROOM_GAMES,ROOM_MODES} from "../../common/social.ts"
 const LEVELS = ["a1", "a2", "b1", "b2", "c1", "c2"]
 const ROUNDS = [5, 10, 15, 20]
 const TIMES = [10, 15, 20, 30]
-const PLAYERS = [2, 4, 6, 8, 10]
+const PLAYERS = [2, 4, 6, 8, 10, 12, 16, 20]
 
 interface IRoomSettingsProps {
   value: IRoomSettings

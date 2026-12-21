@@ -106,7 +106,7 @@ function Lives({lives}: {lives: number}) {
 }
 
 function Scoreboard({players, isSurvival, phase}: {players: IRoomPlayer[],isSurvival: boolean,phase: string}) {
-  return <div className="flex flex-col gap-[6px] rounded-[22px] bg-[#F5F7F7] p-[14px]">
+  return <div className="flex flex-col gap-[6px] max-h-[620px] overflow-y-auto rounded-[22px] bg-[#F5F7F7] p-[14px]">
     <p className="px-[6px] pb-[2px] text-[13px] font-semibold text-[#636361]">Natijalar</p>
     {players.map((player, i) => <div key={player.id} className={"flex items-center gap-[10px] rounded-[14px] px-[10px] py-[8px] transition-colors duration-300 " + (player.is_me ? "bg-white shadow-[0_0_0_1.5px_#1B6E66]" : "bg-white")}>
       <p className="w-[16px] text-center text-[13px] font-semibold text-[#8C8C88]">{i + 1}</p>
