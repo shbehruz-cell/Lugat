@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from "react"
 import {Link,type LoaderFunctionArgs,redirect,useLoaderData,useRevalidator} from "react-router"
 import {getErrorMessage,pickDictionary,request} from "../../common/request.ts"
 import {type IDictionary} from "../../common/types.ts"
-import {buildQuiz,buildSpelling,formatTime,GAMES,type IAnswer,type IGameWord,type ISavedResult,shuffle} from "../../common/games.ts"
+import {buildQuiz,buildSpelling,formatTime,GAMES,gameQuery,keepParams,type IAnswer,type IGameWord,type ISavedResult,shuffle} from "../../common/games.ts"
 import Quiz from "./Quiz.tsx"
 import Match from "./Match.tsx"
 import Spelling from "./Spelling.tsx"
@@ -16,14 +16,13 @@ export async function gameLoader({params, request: req}: LoaderFunctionArgs) {
   const url = new URL(req.url)
   const dictionaries = await request<IDictionary[]>("/dictionaries")
   const dictionary = pickDictionary(dictionaries, url.searchParams.get("dictionary")) ?? null
-  const list = url.searchParams.get("list")
   const data = dictionary
-    ? await request<{total: number,items: IGameWord[]}>("/games/words?dictionary_id=" + dictionary.id + "&count=" + game.count + (list ? "&list_id=" + list : ""))
+    ? await request<{total: number,items: IGameWord[]}>("/games/words?dictionary_id=" + dictionary.id + "&count=" + game.count + gameQuery(url.searchParams))
     : {total: 0, items: [] as IGameWord[]}
   return {
     game,
     dictionary,
-    list,
+    back: "/games" + keepParams(url.searchParams),
     words: data.items,
     quiz: game.key === "quiz" ? buildQuiz(data.items) : [],
     spelling: game.key === "spelling" ? buildSpelling(data.items) : [],
@@ -40,7 +39,7 @@ interface IFinished {
 }
 
 export default function GamePlay() {
-  const {game, dictionary, list, words, quiz, spelling, order, seed} = useLoaderData<typeof gameLoader>()
+  const {game, dictionary, back, words, quiz, spelling, order, seed} = useLoaderData<typeof gameLoader>()
   const revalidator = useRevalidator()
   const [finished, setFinished] = useState<IFinished | null>(null)
   const [saved, setSaved] = useState<ISavedResult | null>(null)
@@ -48,7 +47,6 @@ export default function GamePlay() {
   const [elapsed, setElapsed] = useState(0)
   const [lastSeed, setLastSeed] = useState(seed)
   const startedAt = useRef(0)
-  const back = "/games" + (dictionary ? "?dictionary=" + dictionary.id + (list ? "&list=" + list : "") : "")
   if (lastSeed !== seed) {
     setLastSeed(seed)
     setFinished(null)
@@ -106,7 +104,7 @@ export default function GamePlay() {
 
     {words.length < game.min && <div className="flex flex-col items-center gap-[12px] rounded-[26px] border border-dashed border-[#D9D9D6] px-[28px] py-[48px] text-center">
       <p className="font-['Instrument_Serif'] text-[32px] leading-[1.15]">So'zlar yetarli emas</p>
-      <p className="max-w-[420px] text-[14px] text-[#636361]">Bu o'yin uchun ma'nosi kiritilgan kamida {game.min} ta so'z kerak. Boshqa lug'at yoki ro'yxatni tanlab ko'ring.</p>
+      <p className="max-w-[420px] text-[14px] text-[#636361]">Bu o'yin uchun ma'nosi kiritilgan kamida {game.min} ta so'z kerak. O'yinlar sahifasida boshqa manba yoki filtrni tanlab ko'ring.</p>
       <Link to={back} className="rounded-[12px] bg-[#1F201D] px-[18px] py-[12px] text-[14px] font-semibold text-white hover:bg-black">O'yinlarga qaytish</Link>
     </div>}
 

@@ -1,6 +1,6 @@
 import {useState} from "react"
 import {Link,type LoaderFunctionArgs,useLoaderData,useNavigate,useRevalidator} from "react-router"
-import {getErrorMessage,request} from "../common/request.ts"
+import {getErrorMessage,hasPermission,request} from "../common/request.ts"
 import {type IDictionary,type IExample,type IMeaning,type IPartOfSpeech,type IPronunciation,type IPronunciationCategory,type IPropertyCategoryItem,type IWord,type IWordList} from "../common/types.ts"
 
 export interface IThesaurusRelation {
@@ -148,6 +148,10 @@ export default function WordPage() {
       </div>
 
       <div className="relative flex items-center gap-[8px]">
+        {hasPermission("words:update") && <Link to={"/admin/words/" + word.id + query} className="flex items-center gap-[8px] rounded-[12px] border border-[#D9D9D6] px-[14px] py-[11px] text-[14px] font-medium hover:bg-[#F5F7F7]">
+          <img src="/icons/admin/pencil.svg" alt="" className="size-[16px]" />
+          Tahrirlash
+        </Link>}
         {relations.length > 0 && <Link to={"/thesaurus/" + word.id + query} className="flex items-center gap-[8px] rounded-[12px] border border-[#D9D9D6] px-[14px] py-[11px] text-[14px] font-medium">
           <img src="/icons/word/arrow-left-right.svg" alt="" className="size-[16px]" />
           Tesaurus

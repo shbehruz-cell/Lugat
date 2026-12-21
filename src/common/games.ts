@@ -59,6 +59,52 @@ export const GAMES: {key: GameKey,title: string,description: string,rules: strin
   {key: "spelling", title: "So'zni yig'", description: "Ma'no va talaffuzga qarab, aralashgan harflardan so'zni to'g'ri yig'ing.", rules: "8 so'z · klaviaturadan ham yozish mumkin", count: 8, min: 1},
 ]
 
+export type GameSource = "all" | "list" | "category" | "status" | "words"
+
+export const SOURCES: {key: GameSource,title: string}[] = [
+  {key: "all", title: "Butun lug'at"},
+  {key: "list", title: "Ro'yxat"},
+  {key: "category", title: "Kategoriya"},
+  {key: "status", title: "O'rganish holati"},
+  {key: "words", title: "O'zim tanlayman"},
+]
+
+export const GAME_PARAMS = ["source", "list", "category", "status", "words", "cefr", "pos"]
+
+export function gameQuery(params: URLSearchParams): string {
+  const source = params.get("source") ?? "all"
+  const query = new URLSearchParams()
+  if (source === "list" && params.get("list")) {
+    query.set("list_id", params.get("list") as string)
+  }
+  if (source === "category" && params.get("category")) {
+    query.set("list_category_id", params.get("category") as string)
+  }
+  if (source === "status" && params.get("status")) {
+    query.set("status", params.get("status") as string)
+  }
+  if (source === "words" && params.get("words")) {
+    query.set("word_ids", params.get("words") as string)
+  }
+  if (source === "all" && params.get("cefr")) {
+    query.set("cefr_level", params.get("cefr") as string)
+  }
+  if (source === "all" && params.get("pos")) {
+    query.set("part_of_speech_id", params.get("pos") as string)
+  }
+  return query.toString() ? "&" + query.toString() : ""
+}
+
+export function keepParams(params: URLSearchParams): string {
+  const query = new URLSearchParams()
+  for (const key of ["dictionary", ...GAME_PARAMS]) {
+    if (params.get(key)) {
+      query.set(key, params.get(key) as string)
+    }
+  }
+  return query.toString() ? "?" + query.toString() : ""
+}
+
 export function shuffle<T>(items: T[]): T[] {
   const result = [...items]
   for (let i = result.length - 1; i > 0; i--) {
