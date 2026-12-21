@@ -12,10 +12,17 @@ import ListPage,{listLoader} from "./pages/ListPage.tsx"
 import Thesaurus,{thesaurusLoader} from "./pages/Thesaurus.tsx"
 import Search,{searchLoader} from "./pages/Search.tsx"
 import Profile,{profileLoader} from "./pages/Profile.tsx"
+import Games,{gamesLoader} from "./pages/Games.tsx"
+import GamePlay,{gameLoader} from "./pages/games/GamePlay.tsx"
+import Rooms,{roomsLoader} from "./pages/games/Rooms.tsx"
+import Room,{roomLoader} from "./pages/games/Room.tsx"
+import Friends,{friendsLoader} from "./pages/Friends.tsx"
+import UserProfile,{userProfileLoader} from "./pages/UserProfile.tsx"
 import ErrorPage from "./pages/ErrorPage.tsx"
 import AdminLayout,{adminLoader} from "./pages/admin/AdminLayout.tsx"
 import Dictionaries from "./pages/admin/Dictionaries.tsx"
 import Words,{adminWordsLoader} from "./pages/admin/Words.tsx"
+import WordEditor,{adminWordLoader} from "./pages/admin/WordEditor.tsx"
 import Meanings,{dictionaryWordsLoader} from "./pages/admin/Meanings.tsx"
 import Examples from "./pages/admin/Examples.tsx"
 import Pronunciations,{adminPronunciationsLoader} from "./pages/admin/Pronunciations.tsx"
@@ -41,6 +48,12 @@ const router = createBrowserRouter([
       {path: "search", element: <Search />, loader: searchLoader},
       {path: "thesaurus", element: <Thesaurus />, loader: thesaurusLoader},
       {path: "thesaurus/:id", element: <Thesaurus />, loader: thesaurusLoader},
+      {path: "games", element: <Games />, loader: gamesLoader},
+      {path: "games/rooms", element: <Rooms />, loader: roomsLoader},
+      {path: "games/rooms/:code", element: <Room />, loader: roomLoader},
+      {path: "games/:game", element: <GamePlay />, loader: gameLoader},
+      {path: "friends", element: <Friends />, loader: friendsLoader},
+      {path: "users/:username", element: <UserProfile />, loader: userProfileLoader},
     ],
   },
   {
@@ -52,6 +65,7 @@ const router = createBrowserRouter([
       {index: true, loader: () => redirect("/admin/dictionaries")},
       {path: "dictionaries", element: <Dictionaries />},
       {path: "words", element: <Words />, loader: adminWordsLoader},
+      {path: "words/:id", element: <WordEditor />, loader: adminWordLoader},
       {path: "meanings", element: <Meanings />, loader: dictionaryWordsLoader},
       {path: "examples", element: <Examples />, loader: dictionaryWordsLoader},
       {path: "pronunciations", element: <Pronunciations />, loader: adminPronunciationsLoader},

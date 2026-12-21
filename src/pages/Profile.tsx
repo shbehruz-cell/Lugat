@@ -1,5 +1,9 @@
-import {type ChangeEvent,useEffect,useState} from "react"
-import {useLoaderData,useNavigate,useSearchParams} from "react-router"
+import {useEffect,useState} from "react"
+import {Link,useLoaderData,useNavigate,useSearchParams} from "react-router"
+import Dropdown from "../common/Dropdown.tsx"
+import ProfileHero from "../common/ProfileHero.tsx"
+import {Switch} from "../common/fields.tsx"
+import {type IPublicProfile,gameTitle,modeTitle,timeAgo} from "../common/social.ts"
 import {clearToken,request} from "../common/request.ts"
 import {type IDictionary} from "../common/types.ts"
 import {useSend} from "../common/useSend.ts"
@@ -16,6 +20,7 @@ interface IProfile {
     default_dictionary_id: number | null
     pronunciation: string | null
     daily_goal: number
+    is_private: boolean
     password_changed_at: string | null
   }
   stats: {
@@ -35,9 +40,9 @@ interface IProfileData {
   profile: IProfile
   dictionaries: IDictionary[]
   summary: ISummary | null
+  publicProfile: IPublicProfile | null
 }
 
-const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
 const pronunciations = ["US", "UK"]
 const goals = [10, 20, 30, 50]
 
@@ -47,12 +52,8 @@ export async function profileLoader(): Promise<IProfileData> {
     request<IDictionary[]>("/dictionaries"),
     request<ISummary>("/word-progress/summary").catch(() => null),
   ])
-  return {profile, dictionaries, summary}
-}
-
-function formatJoined(value: string): string {
-  const date = new Date(value)
-  return "A'zo: " + date.getFullYear() + "-yil " + months[date.getMonth()] + "dan"
+  const publicProfile = await request<IPublicProfile>("/friends/profile/" + encodeURIComponent(profile.username)).catch(() => null)
+  return {profile, dictionaries, summary, publicProfile}
 }
 
 function formatAgo(value: string): string {
@@ -112,18 +113,17 @@ function Modal({onClose, children}: {onClose: () => void, children: React.ReactN
 }
 
 export default function Profile() {
-  const {profile, dictionaries, summary} = useLoaderData<typeof profileLoader>()
+  const {profile, dictionaries, summary, publicProfile} = useLoaderData<typeof profileLoader>()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const {error, setError, isPending, send} = useSend()
   const [isPasswordOpen, setIsPasswordOpen] = useState(false)
   const [isLogoutOpen, setIsLogoutOpen] = useState(searchParams.get("logout") === "1")
   const settings = profile.settings
-  const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(" ")
   const dictionaryId = settings.default_dictionary_id ?? dictionaries.find((item) => item.is_active)?.id ?? dictionaries[0]?.id ?? ""
   const device = getDevice()
 
-  function saveSettings(body: {default_dictionary_id?: number, pronunciation?: string, daily_goal?: number}) {
+  function saveSettings(body: {default_dictionary_id?: number, pronunciation?: string, daily_goal?: number, is_private?: boolean}) {
     send("/profile/settings", "PATCH", body)
   }
 
@@ -152,58 +152,53 @@ export default function Profile() {
     navigate("/login")
   }
 
-  const selectClass = "w-full cursor-pointer appearance-none rounded-[10px] border border-[#EAEAEA] bg-white py-[8px] pl-[12px] pr-[32px] text-[13px] font-medium outline-none focus:border-[#1B6E66]"
-  return <div className="flex flex-col gap-[20px] px-[48px] py-[36px] font-['Instrument_Sans'] text-[#1F201D]">
-    <div className="flex items-center gap-[22px] rounded-[28px] bg-[linear-gradient(155.54deg,#1F201D_0%,#16302E_55%,#125450_100%)] px-[28px] py-[28px]">
-      <div className="flex size-[76px] shrink-0 items-center justify-center rounded-full bg-[#E3F0EE]">
-        <p className="font-['Instrument_Serif'] text-[40px] leading-none text-[#1B6E66]">{profile.username.charAt(0).toUpperCase()}</p>
-      </div>
-      <div className="flex flex-1 flex-col gap-[6px]">
-        <h1 className="font-['Instrument_Serif'] text-[40px] leading-none text-white">{profile.username}</h1>
-        <div className="flex items-center gap-[10px]">
-          {profile.roles.length > 0 && <p className="rounded-full bg-[#FFFFFF24] px-[10px] py-[3px] text-[12px] font-medium text-white">{profile.roles.join(", ")}</p>}
-          <p className="text-[13px] text-[#FFFFFFB8]">{fullName ? fullName + " · " : ""}{formatJoined(profile.created_at)}</p>
-        </div>
-      </div>
-      <div className="flex gap-[32px]">
-        {[
-          [formatNumber(profile.stats.learned_count), "so'z o'rganildi"],
-          [String(profile.stats.streak_days), "kunlik seriya"],
-          [String(profile.stats.list_count), "ro'yxat"],
-        ].map(([value, label]) => <div key={label} className="flex flex-col items-center">
-          <p className="font-['Instrument_Serif'] text-[34px] leading-[1.2] text-white">{value}</p>
-          <p className="text-[12px] text-[#99C7C4]">{label}</p>
-        </div>)}
-      </div>
-    </div>
+  const publicStats = publicProfile?.stats ?? null
+  return <div className="flex flex-col gap-[18px]">
+    <ProfileHero
+      person={{id: profile.id, username: profile.username, first_name: profile.first_name ?? "", last_name: profile.last_name ?? ""}}
+      createdAt={profile.created_at}
+      badges={[...profile.roles, ...(settings.is_private ? ["Yopiq profil"] : [])]}
+      stats={[
+        {value: formatNumber(profile.stats.learned_count), label: "so'z o'rganildi"},
+        {value: String(profile.stats.streak_days), label: "kunlik seriya"},
+        {value: String(profile.stats.list_count), label: "ro'yxat"},
+        {value: String(publicStats?.friend_count ?? 0), label: "do'st"},
+        {value: String(publicStats?.room_wins ?? 0), label: "multiplayer g'alaba"},
+      ]}
+    >
+      <Link to="/friends" className="flex items-center gap-[8px] rounded-[12px] bg-white/12 px-[14px] py-[10px] text-[13px] font-semibold text-white hover:bg-white/20">
+        <img src="/icons/social/users-white.svg" alt="" className="size-[15px]" />
+        Do'stlar
+      </Link>
+    </ProfileHero>
 
-    <div className="grid grid-cols-[minmax(0,680px)_minmax(0,380px)] items-start gap-[20px]">
-      <div className="flex flex-col gap-[20px]">
-        <div className="flex flex-col gap-[20px] rounded-[24px] bg-[#F5F7F7] p-[22px]">
-          <h2 className="text-[15px] font-semibold">Afzalliklar</h2>
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,380px)] items-start gap-[18px]">
+      <div className="flex flex-col gap-[18px]">
+        <div className="flex flex-col gap-[18px] rounded-[24px] bg-[#F5F7F7] p-[22px]">
+          <div className="flex flex-col gap-[2px]">
+            <h2 className="text-[15px] font-semibold">Afzalliklar</h2>
+            <p className="text-[12px] text-[#636361]">O'zgarishlar darhol saqlanadi</p>
+          </div>
 
-          <Row icon="/icons/globe.svg" title="Interfeys tili" text="Menyu va tugmalar tili">
-            <div className="relative w-[110px]">
-              <select value="uz" onChange={() => undefined} className={selectClass}>
-                <option value="uz">O'zbekcha</option>
-              </select>
-              <img src="/icons/chevron-down.svg" alt="" className="pointer-events-none absolute right-[10px] top-[10px] size-[14px]" />
-            </div>
-          </Row>
-
-          <Row icon="/icons/profile/book-open.svg" title="Standart lug'at" text="Kirganda shu lug'at ochiladi">
-            <div className="relative min-w-[167px]">
-              <select
-                value={dictionaryId}
-                onChange={(e: ChangeEvent<HTMLSelectElement>) => saveSettings({default_dictionary_id: Number(e.target.value)})}
-                disabled={isPending}
-                className={selectClass}
-              >
-                {dictionaries.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-              </select>
-              <img src="/icons/chevron-down.svg" alt="" className="pointer-events-none absolute right-[10px] top-[10px] size-[14px]" />
-            </div>
-          </Row>
+          <div className="grid grid-cols-2 gap-[10px]">
+            <Dropdown
+              label="Standart lug'at"
+              icon="/icons/profile/book-open.svg"
+              value={Number(dictionaryId)}
+              onChange={(value) => saveSettings({default_dictionary_id: value})}
+              isDisabled={isPending}
+              options={dictionaries.map((item) => ({value: item.id, title: item.title}))}
+            />
+            <Dropdown
+              label="Kunlik maqsad"
+              icon="/icons/profile/trending-up.svg"
+              value={settings.daily_goal}
+              onChange={(value) => saveSettings({daily_goal: value})}
+              isDisabled={isPending}
+              align="right"
+              options={goals.map((item) => ({value: item, title: item + " ta so'z", hint: item === 20 ? "tavsiya" : undefined}))}
+            />
+          </div>
 
           <Row icon="/icons/profile/volume.svg" title="Talaffuz" text="Birinchi navbatda ijro etiladi">
             <div className="flex gap-[4px] rounded-full bg-white p-[4px]">
@@ -212,39 +207,56 @@ export default function Profile() {
                 type="button"
                 disabled={isPending}
                 onClick={() => saveSettings({pronunciation: item})}
-                className={"rounded-full px-[14px] py-[5px] text-[13px] font-semibold " + (settings.pronunciation === item ? "bg-[#1F201D] text-white" : "text-[#636361]")}
+                className={"cursor-pointer rounded-full px-[14px] py-[5px] text-[13px] font-semibold transition-colors " + (settings.pronunciation === item ? "bg-[#1F201D] text-white" : "text-[#636361] hover:text-[#1F201D]")}
               >{item}</button>)}
             </div>
           </Row>
 
-          <Row icon="/icons/profile/trending-up.svg" title="Kunlik maqsad" text="Kuniga necha so'z takrorlaysiz">
-            <div className="flex gap-[8px]">
-              {goals.map((item) => <button
-                key={item}
-                type="button"
-                disabled={isPending}
-                onClick={() => saveSettings({daily_goal: item})}
-                className={"rounded-full px-[14px] py-[7px] text-[13px] font-semibold " + (settings.daily_goal === item ? "bg-[#1B6E66] text-white" : "bg-white text-[#636361]")}
-              >{item}</button>)}
-            </div>
+          <Row icon="/icons/globe.svg" title="Interfeys tili" text="Menyu va tugmalar tili">
+            <p className="rounded-full bg-white px-[12px] py-[6px] text-[13px] font-medium">O'zbekcha</p>
           </Row>
-          {error && !isPasswordOpen && <p role="alert" className="text-[12px] text-[#B42318]">{error}</p>}
+          {error && !isPasswordOpen && <p role="alert" className="rounded-[10px] bg-[#FDECEA] px-[12px] py-[8px] text-[12px] text-[#B42318]">{error}</p>}
         </div>
 
-        <div className="flex flex-col gap-[20px] rounded-[24px] bg-[#F5F7F7] p-[22px]">
-          <h2 className="text-[15px] font-semibold">Hisob</h2>
-          <Row icon="/icons/user.svg" title="Foydalanuvchi nomi" text={profile.username}>
-            <p className="rounded-full bg-white px-[10px] py-[4px] text-[11px] text-[#8C8C88]">O'zgarmaydi</p>
+        <div className="flex flex-col gap-[16px] rounded-[24px] bg-[#F5F7F7] p-[22px]">
+          <h2 className="text-[15px] font-semibold">Maxfiylik</h2>
+          <Row icon="/icons/social/lock.svg" title="Yopiq profil" text={settings.is_private ? "Statistikangizni faqat siz ko'rasiz" : "Boshqalar statistikangiz va natijalaringizni ko'ra oladi"}>
+            <Switch checked={settings.is_private} onChange={isPending ? undefined : () => saveSettings({is_private: !settings.is_private})} />
           </Row>
-          <Row icon="/icons/profile/shield.svg" title="Rol" text={profile.roles.length > 0 ? profile.roles.join(", ") : "—"}>
-            <p className="rounded-full bg-white px-[10px] py-[4px] text-[11px] text-[#8C8C88]">Administrator belgilaydi</p>
-          </Row>
+          <div className="flex gap-[10px] rounded-[12px] bg-white px-[14px] py-[10px]">
+            <img src="/icons/info.svg" alt="" className="mt-px size-[14px] shrink-0" />
+            <p className="text-[12px] leading-[1.45] text-[#636361]">Ism va username har doim ko'rinadi, shunda do'stlaringiz sizni topa oladi. Yopiq profilda o'rganilgan so'zlar, seriya va o'yin natijalari yashiriladi.</p>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-[8px] rounded-[24px] bg-[#F5F7F7] p-[16px]">
+          <div className="flex items-center justify-between px-[6px] pb-[2px]">
+            <h2 className="text-[15px] font-semibold">So'nggi multiplayer o'yinlar</h2>
+            <Link to="/games/rooms" className="text-[13px] font-medium text-[#1B6E66] hover:underline">Xonalar</Link>
+          </div>
+          {publicStats?.recent_rooms.map((room) => <div key={room.id} className="flex items-center gap-[12px] rounded-[14px] bg-white px-[14px] py-[10px]">
+            <span className={"flex size-[32px] shrink-0 items-center justify-center rounded-full text-[13px] font-semibold " + (room.place === 1 ? "bg-[#FEF3C7]" : "bg-[#F5F7F7] text-[#636361]")}>
+              {room.place === 1 ? <img src="/icons/social/crown.svg" alt="1-o'rin" className="size-[15px]" /> : room.place}
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <p className="truncate text-[14px] font-semibold">{gameTitle(room.game)}</p>
+              <p className="truncate text-[12px] text-[#8C8C88]">{modeTitle(room.mode)} · {room.players} o'yinchi · {timeAgo(room.finished_at)}</p>
+            </div>
+            <p className="font-['Instrument_Serif'] text-[24px] leading-none">{room.score}</p>
+          </div>)}
+          {!publicStats?.recent_rooms.length && <p className="px-[6px] py-[14px] text-center text-[13px] text-[#636361]">Hali multiplayer o'yin yo'q. Do'stlaringiz bilan birinchi o'yinni boshlang!</p>}
         </div>
       </div>
 
       <div className="flex flex-col gap-[16px]">
         <div className="flex flex-col gap-[16px] rounded-[24px] bg-[#F5F7F7] p-[22px]">
-          <h2 className="text-[15px] font-semibold">Xavfsizlik</h2>
+          <h2 className="text-[15px] font-semibold">Hisob</h2>
+          <Row icon="/icons/user.svg" title="Foydalanuvchi nomi" text={"@" + profile.username}>
+            <p className="rounded-full bg-white px-[10px] py-[4px] text-[11px] text-[#8C8C88]">O'zgarmaydi</p>
+          </Row>
+          <Row icon="/icons/profile/shield.svg" title="Rol" text={profile.roles.length > 0 ? profile.roles.join(", ") : "—"}>
+            <span />
+          </Row>
           <Row icon="/icons/lock.svg" title="Parol" text={settings.password_changed_at ? "Oxirgi marta " + formatAgo(settings.password_changed_at) + " o'zgartirilgan" : "Administrator tomonidan boshqariladi"}>
             <span />
           </Row>
@@ -258,15 +270,19 @@ export default function Profile() {
             type="button"
             disabled={profile.pending_password_request}
             onClick={() => setIsPasswordOpen(true)}
-            className="flex items-center justify-center gap-[8px] rounded-[12px] border border-[#EAEAEA] bg-white py-[10px] text-[13px] font-medium disabled:cursor-default disabled:text-[#8C8C88]"
+            className="flex cursor-pointer items-center justify-center gap-[8px] rounded-[12px] border border-[#EAEAEA] bg-white py-[10px] text-[13px] font-medium hover:bg-[#FAFAFA] disabled:cursor-default disabled:text-[#8C8C88]"
           >
             {!profile.pending_password_request && <img src="/icons/profile/key-dark.svg" alt="" className="size-[16px]" />}
             <p>{profile.pending_password_request ? "So'rov yuborilgan" : "Parolni tiklashni so'rash"}</p>
           </button>
+        </div>
 
-          <p className="pt-[4px] text-[12px] font-medium uppercase tracking-[0.04em] text-[#8C8C88]">Faol seanslar</p>
+        <div className="flex flex-col gap-[12px] rounded-[24px] bg-[#F5F7F7] p-[22px]">
+          <h2 className="text-[15px] font-semibold">Faol seans</h2>
           <div className="flex items-center gap-[12px]">
-            <img src="/icons/profile/smartphone.svg" alt="" className="size-[18px]" />
+            <span className="flex size-[36px] shrink-0 items-center justify-center rounded-full bg-white">
+              <img src="/icons/profile/smartphone.svg" alt="" className="size-[18px]" />
+            </span>
             <div className="flex flex-1 flex-col">
               <p className="text-[14px] font-semibold">{device.replace("·", " · ")}</p>
               <p className="text-[12px] text-[#1B6E66]">Hozir faol</p>
@@ -275,7 +291,7 @@ export default function Profile() {
           </div>
         </div>
 
-        <button type="button" onClick={() => setIsLogoutOpen(true)} className="flex items-center justify-center gap-[8px] rounded-[14px] bg-[#FDECEA] py-[11px] text-[14px] font-semibold text-[#B42318]">
+        <button type="button" onClick={() => setIsLogoutOpen(true)} className="flex cursor-pointer items-center justify-center gap-[8px] rounded-[14px] bg-[#FDECEA] py-[11px] text-[14px] font-semibold text-[#B42318] hover:bg-[#FBDAD6]">
           <img src="/icons/profile/log-out-red.svg" alt="" className="size-[18px]" />
           <p>Hisobdan chiqish</p>
         </button>

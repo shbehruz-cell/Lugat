@@ -5,13 +5,14 @@ import {hasPermission,isAdmin} from "./request.ts"
 import {type IDictionary} from "./types.ts"
 import {formatNumber} from "./utils.ts"
 
-export type ISidebarSection = "home" | "lists" | "search" | "thesaurus" | "admin" | "access" | "profile" | ""
+export type ISidebarSection = "home" | "lists" | "search" | "thesaurus" | "games" | "friends" | "admin" | "access" | "profile" | ""
 
 interface ISidebarProps {
   dictionaries: IDictionary[]
   current?: IDictionary
   active: ISidebarSection
   listCount?: number
+  requestCount?: number
   onChangeDictionary: (id: string) => void
 }
 
@@ -25,7 +26,7 @@ function GroupTitle({title}: {title: string}) {
   return <p className="pb-[6px] pl-[10px] text-[11px] font-semibold tracking-[0.88px] text-[#8C8C88]">{title}</p>
 }
 
-export default function Sidebar({dictionaries, current, active, listCount, onChangeDictionary}: ISidebarProps) {
+export default function Sidebar({dictionaries, current, active, listCount, requestCount, onChangeDictionary}: ISidebarProps) {
   const suffix = current ? "?dictionary=" + current.id : ""
   const navRef = useRef<HTMLElement>(null)
   const indicatorRef = useRef<HTMLDivElement>(null)
@@ -108,6 +109,19 @@ export default function Sidebar({dictionaries, current, active, listCount, onCha
           <Link to={"/thesaurus" + suffix} data-section="thesaurus" className={itemClass(active === "thesaurus")}>
             <img src="/icons/admin/network-nav.svg" alt="" className="size-[18px]" />
             <span className="flex-1">Tesaurus</span>
+          </Link>
+          <Link to={"/games" + suffix} data-section="games" className={itemClass(active === "games")}>
+            <img src="/icons/games/gamepad-nav.svg" alt="" className="size-[18px]" />
+            <span className="flex-1">O'yinlar</span>
+          </Link>
+        </div>
+
+        <div className="flex flex-col gap-[2px]">
+          <GroupTitle title="Ijtimoiy" />
+          <Link to={"/friends" + suffix} data-section="friends" className={itemClass(active === "friends")}>
+            <img src="/icons/social/users-muted.svg" alt="" className="size-[18px]" />
+            <span className="flex-1">Do'stlar</span>
+            {!!requestCount && <span key={requestCount} className="flex h-[20px] min-w-[20px] animate-[count-pulse_400ms_ease-out] items-center justify-center rounded-full bg-[#E5484D] px-[6px] text-[12px] font-semibold text-white">{requestCount}</span>}
           </Link>
         </div>
 
