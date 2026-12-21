@@ -32,7 +32,7 @@ export default defineConfig([
     },
     rules: {
       'react-refresh/only-export-components': ['error', {
-        allowExportNames: ['layoutLoader', 'listLoader', 'wordListsLoader', 'wordLoader', 'wordsLoader', 'adminLoader', 'adminWordsLoader', 'dictionaryWordsLoader', 'adminPronunciationsLoader', 'pronunciationCategoriesLoader', 'partsOfSpeechLoader', 'propertiesLoader', 'thesaurusLoader', 'searchLoader', 'profileLoader', 'accessLoader', 'homeLoader'],
+        allowExportNames: ['layoutLoader', 'listLoader', 'wordListsLoader', 'wordLoader', 'wordsLoader', 'adminLoader', 'adminWordsLoader', 'dictionaryWordsLoader', 'adminPronunciationsLoader', 'pronunciationCategoriesLoader', 'partsOfSpeechLoader', 'propertiesLoader', 'thesaurusLoader', 'searchLoader', 'profileLoader', 'accessLoader', 'homeLoader', 'adminWordLoader', 'gamesLoader', 'gameLoader'],
       }],
     },
   },

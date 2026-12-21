@@ -38,7 +38,7 @@ export default function Layout() {
     return path === "/" ? section === "/" : section === path || section.startsWith(path + "/")
   }
 
-  const active: ISidebarSection = isOn("/") ? "home" : isOn("/lists") ? "lists" : isOn("/search") ? "search" : isOn("/thesaurus") ? "thesaurus" : isOn("/profile") ? "profile" : ""
+  const active: ISidebarSection = isOn("/") ? "home" : isOn("/lists") ? "lists" : isOn("/search") ? "search" : isOn("/thesaurus") ? "thesaurus" : isOn("/games") ? "games" : isOn("/profile") ? "profile" : ""
 
   function changeDictionary(id: string) {
     const next = new URLSearchParams(location.search)

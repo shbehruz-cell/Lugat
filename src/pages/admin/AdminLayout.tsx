@@ -94,6 +94,7 @@ export default function AdminLayout() {
   ]
   const context: IAdminContext = {...data, isCreating, setCreating}
   const isAccess = (navigation.location?.pathname ?? location.pathname).startsWith("/admin/access")
+  const isWord = /^\/admin\/words\/\d+/.test(location.pathname)
   const isQuality = location.pathname === "/admin/meanings" && searchParams.get("issue") === "no-examples"
   function changeDictionary(id: string) {
     const params = new URLSearchParams(searchParams)
@@ -107,7 +108,7 @@ export default function AdminLayout() {
     <Sidebar dictionaries={dictionaries} current={current} active={isAccess ? "access" : "admin"} onChangeDictionary={changeDictionary} />
 
     <div className="flex min-w-0 flex-1 flex-col gap-[22px] px-[48px] pb-[40px] pt-[36px]">
-      {isAccess ? null : isQuality ? <div className="flex flex-col gap-[10px]">
+      {isAccess || isWord ? null : isQuality ? <div className="flex flex-col gap-[10px]">
         <div className="flex items-center gap-[8px] text-[13px]">
           <Link to={"/admin/dictionaries" + (current ? "?dictionary=" + current.id : "")} className="flex items-center gap-[6px] font-medium">
             <img src="/icons/admin/arrow-left.svg" alt="" className="size-[14px]" />
@@ -150,7 +151,7 @@ export default function AdminLayout() {
         </div>
       </div>}
 
-      {!isQuality && !isAccess && <div className="flex gap-[12px]">
+      {!isQuality && !isAccess && !isWord && <div className="flex gap-[12px]">
         {stats.map((stat) => <div key={stat.label} className="flex min-w-0 flex-1 items-center gap-[14px] rounded-[18px] bg-[#F5F7F7] px-[18px] py-[16px]">
           <div className="flex size-[40px] shrink-0 items-center justify-center rounded-full bg-white">
             <img src={stat.icon} alt="" className="size-[18px]" />
@@ -162,7 +163,7 @@ export default function AdminLayout() {
         </div>)}
       </div>}
 
-      {!isQuality && !isAccess && <div className="flex gap-[22px] overflow-x-auto overflow-y-hidden border-b border-[#EAEAEA] [scrollbar-width:none]">
+      {!isQuality && !isAccess && !isWord && <div className="flex gap-[22px] overflow-x-auto overflow-y-hidden border-b border-[#EAEAEA] [scrollbar-width:none]">
         {tabs.map((item) => <NavLink
           key={item.to}
           to={item.to + (current && DICTIONARY_TABS.includes(item.to) ? "?dictionary=" + current.id : "")}
@@ -182,7 +183,7 @@ export default function AdminLayout() {
         <Outlet context={context} />
       </div>
 
-      {!isQuality && !isAccess && <div className="flex items-stretch gap-[16px]">
+      {!isQuality && !isAccess && !isWord && <div className="flex items-stretch gap-[16px]">
         <div className="flex min-w-0 flex-1 flex-col gap-[10px] rounded-[18px] bg-[#F5F7F7] px-[20px] py-[18px]">
           <div className="flex items-center gap-[8px]">
             <img src="/icons/admin/alert-triangle.svg" alt="" className="size-[16px]" />
