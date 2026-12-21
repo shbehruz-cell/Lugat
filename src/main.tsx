@@ -14,6 +14,9 @@ import Search,{searchLoader} from "./pages/Search.tsx"
 import Profile,{profileLoader} from "./pages/Profile.tsx"
 import Games,{gamesLoader} from "./pages/Games.tsx"
 import GamePlay,{gameLoader} from "./pages/games/GamePlay.tsx"
+import Rooms,{roomsLoader} from "./pages/games/Rooms.tsx"
+import Room,{roomLoader} from "./pages/games/Room.tsx"
+import Friends,{friendsLoader} from "./pages/Friends.tsx"
 import ErrorPage from "./pages/ErrorPage.tsx"
 import AdminLayout,{adminLoader} from "./pages/admin/AdminLayout.tsx"
 import Dictionaries from "./pages/admin/Dictionaries.tsx"
@@ -45,7 +48,10 @@ const router = createBrowserRouter([
       {path: "thesaurus", element: <Thesaurus />, loader: thesaurusLoader},
       {path: "thesaurus/:id", element: <Thesaurus />, loader: thesaurusLoader},
       {path: "games", element: <Games />, loader: gamesLoader},
+      {path: "games/rooms", element: <Rooms />, loader: roomsLoader},
+      {path: "games/rooms/:code", element: <Room />, loader: roomLoader},
       {path: "games/:game", element: <GamePlay />, loader: gameLoader},
+      {path: "friends", element: <Friends />, loader: friendsLoader},
     ],
   },
   {

@@ -2,6 +2,7 @@ import {type ChangeEvent,useEffect,useState} from "react"
 import {Link,type LoaderFunctionArgs,useLoaderData,useSearchParams} from "react-router"
 import {getErrorMessage,pickDictionary,request} from "../common/request.ts"
 import {type IDictionary,type IPartOfSpeech,type IWordList,type IWordListCategory} from "../common/types.ts"
+import {ROOM_GAMES} from "../common/social.ts"
 import {formatTime,type GameSource,gameQuery,GAMES,type IGameResult,type IGameStat,type IGameWord,keepParams,SOURCES} from "../common/games.ts"
 
 interface IExploreItem {
@@ -272,6 +273,23 @@ export default function Games() {
           </Link> : <p className="rounded-[12px] bg-[#EDEDED] py-[12px] text-center text-[13px] font-medium text-[#8C8C88]">Kamida {game.min} ta so'z kerak</p>}
         </div>
       })}
+    </div>
+
+    <div className="flex items-center gap-[20px] rounded-[22px] border border-[#EAEAEA] bg-white px-[22px] py-[20px]">
+      <div className="flex -space-x-[10px]">
+        {ROOM_GAMES.map((game) => <span key={game.key} className="flex size-[44px] items-center justify-center rounded-full border-2 border-white bg-[#E3F0EE]">
+          <img src={"/icons/social/" + game.key + ".svg"} alt="" className="size-[18px]" />
+        </span>)}
+      </div>
+      <div className="flex flex-1 flex-col gap-[4px]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#1B6E66]">Multiplayer</p>
+        <p className="font-['Instrument_Serif'] text-[28px] leading-none">Do'stlar bilan o'ynang</p>
+        <p className="text-[13px] text-[#636361]">{ROOM_GAMES.map((game) => game.title).join(", ")} · xona yarating, kod yoki parol bilan kiring</p>
+      </div>
+      <Link to={"/games/rooms" + (dictionary ? "?dictionary=" + dictionary.id : "")} className="flex items-center gap-[8px] rounded-[12px] bg-[#1F201D] px-[18px] py-[12px] text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-[#1B6E66]">
+        <img src="/icons/social/users-white.svg" alt="" className="size-[16px]" />
+        Xonalarga o'tish
+      </Link>
     </div>
 
     <div className="flex flex-col gap-[8px] rounded-[22px] bg-[#F5F7F7] p-[16px]">
